@@ -262,7 +262,7 @@ export function HSVColorPicker({ value, onChange }: HSVColorPickerProps) {
         ))}
 
         {/* Hex display */}
-        <span className="font-mono text-xs text-foreground/65 ml-auto">
+        <span className="font-mono text-[10px] text-foreground/65 ml-auto">
           {rgbToHex(...rgb)}
         </span>
       </div>
