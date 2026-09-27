@@ -86,8 +86,8 @@
   --destructive-foreground: hsl(40 7% 97%);
   --border: hsl(220 10% 20% / 0.12);
   --input: hsl(220 10% 20% / 0.18);
-  --ring: hsl(215 40% 55%);
-  --chart-1: hsl(215 40% 55%);
+  --ring: hsl(213 100% 65%);
+  --chart-1: hsl(213 100% 65%);
   --chart-2: hsl(220 10% 35%);
   --chart-3: hsl(40 25% 60%);
   --chart-4: hsl(195 35% 50%);
@@ -99,7 +99,7 @@
   --sidebar-accent: hsl(40 7% 91%);
   --sidebar-accent-foreground: hsl(220 10% 20%);
   --sidebar-border: hsl(220 10% 20% / 0.12);
-  --sidebar-ring: hsl(215 40% 55%);
+  --sidebar-ring: hsl(213 100% 65%);
 }
 
 .dark {
@@ -123,20 +123,20 @@
   --destructive-foreground: hsl(220 10% 12%);
   --border: hsl(40 7% 92% / 0.12);
   --input: hsl(40 7% 92% / 0.18);
-  --ring: hsl(215 55% 65%);
-  --chart-1: hsl(215 55% 65%);
+  --ring: hsl(213 100% 65%);
+  --chart-1: hsl(213 100% 65%);
   --chart-2: hsl(40 7% 75%);
   --chart-3: hsl(40 30% 65%);
   --chart-4: hsl(195 45% 60%);
   --chart-5: hsl(260 35% 68%);
   --sidebar: hsl(220 10% 16%);
   --sidebar-foreground: hsl(40 7% 92%);
-  --sidebar-primary: hsl(215 55% 65%);
+  --sidebar-primary: hsl(213 100% 65%);
   --sidebar-primary-foreground: hsl(220 10% 12%);
   --sidebar-accent: hsl(220 10% 20%);
   --sidebar-accent-foreground: hsl(40 7% 92%);
   --sidebar-border: hsl(40 7% 92% / 0.12);
-  --sidebar-ring: hsl(215 55% 65%);
+  --sidebar-ring: hsl(213 100% 65%);
 }
 
 @layer base {
