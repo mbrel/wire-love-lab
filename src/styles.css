@@ -68,7 +68,7 @@
   --radius: 0.625rem;
   /* Palette matched to the 3D Head Mapper project */
   --wire-foreground: 220 20% 28%;
-  --wire-accent: 213 100% 65%;
+  --wire-accent: 215 100% 62%;
   --page-gradient: linear-gradient(to bottom, #ffffff 0%, #ffffff 0.3%, #f5f8ff 100%);
   --canvas-surface: #ffffff;
   --canvas-surface-edge: #f6f8fb;
@@ -84,31 +84,31 @@
   --secondary-foreground: oklch(0.208 0.042 265.755);
   --muted: oklch(0.968 0.007 247.896);
   --muted-foreground: oklch(0.55 0.03 255);
-  --accent: hsl(213 100% 65%);
+  --accent: hsl(215 100% 62%);
   --accent-foreground: oklch(0.99 0 0);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.984 0.003 247.858);
   --border: oklch(0.929 0.013 255.508);
   --input: oklch(0.929 0.013 255.508);
-  --ring: hsl(213 100% 65%);
-  --chart-1: hsl(213 100% 65%);
+  --ring: hsl(215 100% 62%);
+  --chart-1: hsl(215 100% 62%);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
   --sidebar: oklch(0.984 0.003 247.858);
   --sidebar-foreground: oklch(0.32 0.03 255);
-  --sidebar-primary: hsl(213 100% 65%);
+  --sidebar-primary: hsl(215 100% 62%);
   --sidebar-primary-foreground: oklch(0.99 0 0);
   --sidebar-accent: oklch(0.968 0.007 247.896);
   --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
   --sidebar-border: oklch(0.929 0.013 255.508);
-  --sidebar-ring: hsl(213 100% 65%);
+  --sidebar-ring: hsl(215 100% 62%);
 }
 
 .dark {
   --wire-foreground: 40 7% 92%;
-  --wire-accent: 213 100% 65%;
+  --wire-accent: 215 100% 62%;
   --background: hsl(220 10% 12%);
   --foreground: hsl(40 7% 92%);
   --card: hsl(220 10% 16%);
@@ -121,26 +121,26 @@
   --secondary-foreground: hsl(40 7% 92%);
   --muted: hsl(220 10% 20%);
   --muted-foreground: hsl(220 6% 65%);
-  --accent: hsl(213 100% 65%);
+  --accent: hsl(215 100% 62%);
   --accent-foreground: hsl(220 10% 12%);
   --destructive: hsl(10 70% 60%);
   --destructive-foreground: hsl(220 10% 12%);
   --border: hsl(40 7% 92% / 0.12);
   --input: hsl(40 7% 92% / 0.18);
-  --ring: hsl(213 100% 65%);
-  --chart-1: hsl(213 100% 65%);
+  --ring: hsl(215 100% 62%);
+  --chart-1: hsl(215 100% 62%);
   --chart-2: hsl(40 7% 75%);
   --chart-3: hsl(40 30% 65%);
   --chart-4: hsl(195 45% 60%);
   --chart-5: hsl(260 35% 68%);
   --sidebar: hsl(220 10% 16%);
   --sidebar-foreground: hsl(40 7% 92%);
-  --sidebar-primary: hsl(213 100% 65%);
+  --sidebar-primary: hsl(215 100% 62%);
   --sidebar-primary-foreground: hsl(220 10% 12%);
   --sidebar-accent: hsl(220 10% 20%);
   --sidebar-accent-foreground: hsl(40 7% 92%);
   --sidebar-border: hsl(40 7% 92% / 0.12);
-  --sidebar-ring: hsl(213 100% 65%);
+  --sidebar-ring: hsl(215 100% 62%);
 }
 
 @layer base {

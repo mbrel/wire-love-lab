@@ -26,7 +26,7 @@ export const Route = createFileRoute("/")({
 });
 
 // Martina's portfolio blue, hsl(213 100% 65%)
-const DEFAULT_ACCENT = "#4DA0FF";
+const DEFAULT_ACCENT = "#3E8FFF";
 
 function hexToHslTriplet(hex: string) {
   const m = hex.replace("#", "");
