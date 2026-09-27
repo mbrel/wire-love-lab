@@ -795,8 +795,9 @@ const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal, cur
             ctx.strokeStyle = (useAccent && mg > 0.05) ? hsla(accent, cOp * (0.5 + mg * 0.5)) : hsla(fg, cOp);
             ctx.beginPath();
             ctx.moveTo(X[idx[0]], Y[idx[0]]);
-            for (let j = 1; j < idx.length; j++) ctx.lineTo(X[idx[j]], Y[idx[j]]);
-            ctx.closePath();
+            for (let j = 1; j < idx.length; j++) wireTo(X[idx[j - 1]], Y[idx[j - 1]], X[idx[j]], Y[idx[j]]);
+            const cl = idx.length - 1;
+            wireTo(X[idx[cl]], Y[idx[cl]], X[idx[0]], Y[idx[0]]);
             ctx.stroke();
           }
         }
@@ -814,8 +815,9 @@ const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal, cur
             ctx.strokeStyle = ta > 0.02 ? hsla(accent, oOp * (0.4 + ta * 0.5)) : hsla(fg, oOp);
             ctx.beginPath();
             ctx.moveTo(X[idx[0]], Y[idx[0]]);
-            for (let j = 1; j < idx.length; j++) ctx.lineTo(X[idx[j]], Y[idx[j]]);
-            ctx.closePath();
+            for (let j = 1; j < idx.length; j++) wireTo(X[idx[j - 1]], Y[idx[j - 1]], X[idx[j]], Y[idx[j]]);
+            const ol = idx.length - 1;
+            wireTo(X[idx[ol]], Y[idx[ol]], X[idx[0]], Y[idx[0]]);
             ctx.stroke();
           }
         }
@@ -831,7 +833,7 @@ const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal, cur
               if (d < 80) {
                 const eg = Math.max(G[i], G[j]);
                 ctx.strokeStyle = (useAccent && eg > 0.05) ? hsla(accent, midOp + eg * 0.12) : hsla(fg, midOp);
-                ctx.beginPath(); ctx.moveTo(X[i], Y[i]); ctx.lineTo(X[j], Y[j]); ctx.stroke();
+                ctx.beginPath(); wire(X[i], Y[i], X[j], Y[j]); ctx.stroke();
               }
             }
           }
