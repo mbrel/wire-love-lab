@@ -28,6 +28,7 @@ function Index() {
   const [targetMorph, setTargetMorph] = useState(0.2);
   const [accentStructure, setAccentStructure] = useState(false);
   const [transitionSignal, setTransitionSignal] = useState(0);
+  const [curvature, setCurvature] = useState(0);
 
   return (
     <div className="relative min-h-screen">
@@ -35,7 +36,9 @@ function Index() {
         targetMorph={targetMorph}
         accentStructure={accentStructure}
         transitionSignal={transitionSignal}
+        curvature={curvature}
       />
+
 
       <div className="relative z-10 flex min-h-screen flex-col items-center justify-center px-6 text-center">
         <h1 className="mb-2 font-display text-3xl font-medium tracking-tight text-foreground md:text-4xl">
