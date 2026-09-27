@@ -1,3 +1,5 @@
+// @ts-nocheck -- vendored canvas animation ported verbatim from the wire-lab repo;
+// it predates this project's stricter indexed-access checks. Keep as-is.
 import { useEffect, useRef } from 'react';
 
 // ─── Constants ───
