@@ -186,9 +186,10 @@ interface Props {
   trail?: number;
   dotSize?: number;
   cursorPull?: boolean;
+  travellingSignals?: boolean;
 }
 
-const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal, curvature = 0, trail = 0, dotSize = 1, cursorPull = true }: Props) => {
+const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal, curvature = 0, trail = 0, dotSize = 1, cursorPull = true, travellingSignals = true }: Props) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animRef = useRef<number>(0);
 
@@ -219,6 +220,7 @@ const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal, cur
   const trailRef = useRef(trail);
   const dotRef = useRef(dotSize);
   const pullRef = useRef(cursorPull);
+  const sigOnRef = useRef(travellingSignals);
 
   // Signal propagation system
   const signals = useRef<SignalWave[]>([]);
@@ -255,6 +257,7 @@ const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal, cur
   useEffect(() => { trailRef.current = trail; }, [trail]);
   useEffect(() => { dotRef.current = dotSize; }, [dotSize]);
   useEffect(() => { pullRef.current = cursorPull; }, [cursorPull]);
+  useEffect(() => { sigOnRef.current = travellingSignals; }, [travellingSignals]);
   useEffect(() => {
     if (transitionSignal !== signal.current) {
       signal.current = transitionSignal;
@@ -519,7 +522,7 @@ const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal, cur
       }
 
       // Fire new signals periodically
-      if (activeEdges && activeEdges.length > 0 && t - lastSignalTime.current > SIGNAL_INTERVAL) {
+      if (sigOnRef.current && activeEdges && activeEdges.length > 0 && t - lastSignalTime.current > SIGNAL_INTERVAL) {
         lastSignalTime.current = t;
         signalSeed.current++;
         const localSource = signalSeed.current % activeNodeCount;
@@ -856,7 +859,7 @@ const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal, cur
         }
 
         // Ripple ring
-        if (rActive && useAccent) {
+        if (rActive) {
           const ro = Math.max(0, 0.08 * (1 - rAge / 3)) * heroBlend;
           if (ro > 0.003) {
             ctx.strokeStyle = hsla(accent, ro);
