@@ -183,9 +183,11 @@ interface Props {
   accentStructure: boolean;
   transitionSignal: number;
   curvature?: number;
+  trail?: number;
+  dotSize?: number;
 }
 
-const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal, curvature = 0 }: Props) => {
+const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal, curvature = 0, trail = 0, dotSize = 1 }: Props) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animRef = useRef<number>(0);
 
@@ -213,6 +215,8 @@ const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal, cur
   // Wire curvature (0 = straight, 1 = fully bowed); eased toward the target each frame
   const curveTarget = useRef(curvature);
   const curveCurrent = useRef(curvature);
+  const trailRef = useRef(trail);
+  const dotRef = useRef(dotSize);
 
   // Signal propagation system
   const signals = useRef<SignalWave[]>([]);
@@ -246,6 +250,8 @@ const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal, cur
   useEffect(() => { morphTarget.current = targetMorph; }, [targetMorph]);
   useEffect(() => { accentOn.current = accentStructure; }, [accentStructure]);
   useEffect(() => { curveTarget.current = curvature; }, [curvature]);
+  useEffect(() => { trailRef.current = trail; }, [trail]);
+  useEffect(() => { dotRef.current = dotSize; }, [dotSize]);
   useEffect(() => {
     if (transitionSignal !== signal.current) {
       signal.current = transitionSignal;
@@ -628,26 +634,40 @@ const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal, cur
       const rR = rAge * 200;
       const rO = rippleO.current;
 
-      // ─── Curvature: bow every wire to one side by a fraction of its length ───
+      // ─── Curvature: rounds every corner (border-radius style); 0 = sharp, 1 = fully rounded ───
       curveCurrent.current += (curveTarget.current - curveCurrent.current) * Math.min(1, dt * 4);
       const cv = curveCurrent.current;
       const cvOn = cv > 0.002;
-      const ctrl = (x1: number, y1: number, x2: number, y2: number): [number, number] => [
-        (x1 + x2) / 2 - (y2 - y1) * cv * 0.25,
-        (y1 + y2) / 2 + (x2 - x1) * cv * 0.25,
-      ];
-      // moveTo + segment
+      ctx.lineJoin = cvOn ? 'round' : 'miter';
+      ctx.lineCap = cvOn ? 'round' : 'butt';
+      // moveTo + straight segment
       const wire = (x1: number, y1: number, x2: number, y2: number) => {
         ctx.moveTo(x1, y1);
-        if (!cvOn) { ctx.lineTo(x2, y2); return; }
-        const [cx, cy] = ctrl(x1, y1, x2, y2);
-        ctx.quadraticCurveTo(cx, cy, x2, y2);
+        ctx.lineTo(x2, y2);
       };
       // continue an existing path
-      const wireTo = (x1: number, y1: number, x2: number, y2: number) => {
-        if (!cvOn) { ctx.lineTo(x2, y2); return; }
-        const [cx, cy] = ctrl(x1, y1, x2, y2);
-        ctx.quadraticCurveTo(cx, cy, x2, y2);
+      const wireTo = (_x1: number, _y1: number, x2: number, y2: number) => {
+        ctx.lineTo(x2, y2);
+      };
+      // closed polygon with corners rounded by the curvature control
+      const roundPoly = (idx: number[]) => {
+        const n = idx.length;
+        if (!cvOn) {
+          ctx.moveTo(X[idx[0]], Y[idx[0]]);
+          for (let j = 1; j < n; j++) wireTo(X[idx[j - 1]], Y[idx[j - 1]], X[idx[j]], Y[idx[j]]);
+          ctx.closePath();
+          return;
+        }
+        const a0 = idx[n - 1], b0 = idx[0];
+        ctx.moveTo((X[a0] + X[b0]) / 2, (Y[a0] + Y[b0]) / 2);
+        for (let j = 0; j < n; j++) {
+          const pv = idx[(j - 1 + n) % n], c = idx[j], nx2 = idx[(j + 1) % n];
+          const l1 = Math.hypot(X[c] - X[pv], Y[c] - Y[pv]);
+          const l2 = Math.hypot(X[nx2] - X[c], Y[nx2] - Y[c]);
+          const rad = cv * 0.5 * Math.min(l1, l2);
+          ctx.arcTo(X[c], Y[c], (X[c] + X[nx2]) / 2, (Y[c] + Y[nx2]) / 2, rad);
+        }
+        ctx.closePath();
       };
 
       // ─── Compute targets & update nodes ───
@@ -793,10 +813,7 @@ const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal, cur
             const mg = Math.max(...idx.map(j => G[j]));
             ctx.strokeStyle = (useAccent && cp % 3 === 0) ? hsla(accent, cOp * 1.6) : (useAccent && mg > 0.05) ? hsla(accent, cOp * (0.5 + mg * 0.5)) : hsla(fg, cOp);
             ctx.beginPath();
-            ctx.moveTo(X[idx[0]], Y[idx[0]]);
-            for (let j = 1; j < idx.length; j++) wireTo(X[idx[j - 1]], Y[idx[j - 1]], X[idx[j]], Y[idx[j]]);
-            const cl = idx.length - 1;
-            wireTo(X[idx[cl]], Y[idx[cl]], X[idx[0]], Y[idx[0]]);
+            roundPoly(idx);
             ctx.stroke();
           }
         }
@@ -813,10 +830,7 @@ const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal, cur
             const ta = Math.min(1, (isS ? 1 : 0) + (useAccent ? mg : 0));
             ctx.strokeStyle = ta > 0.02 ? hsla(accent, oOp * (0.4 + ta * 0.5)) : hsla(fg, oOp);
             ctx.beginPath();
-            ctx.moveTo(X[idx[0]], Y[idx[0]]);
-            for (let j = 1; j < idx.length; j++) wireTo(X[idx[j - 1]], Y[idx[j - 1]], X[idx[j]], Y[idx[j]]);
-            const ol = idx.length - 1;
-            wireTo(X[idx[ol]], Y[idx[ol]], X[idx[0]], Y[idx[0]]);
+            roundPoly(idx);
             ctx.stroke();
           }
         }
@@ -1013,6 +1027,31 @@ const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal, cur
         }
       }
 
+      // ─── Draw: Node trails (thicker stroke leaving each dot, fading along the wire) ───
+      const tr = trailRef.current;
+      if (tr > 0.01 && heroBlend > 0.01 && activeEdges) {
+        const tw = 0.6 + tr * 2.2;
+        const cap = ctx.lineCap;
+        ctx.lineCap = 'round';
+        for (const [a, b] of activeEdges) {
+          for (const [p, q] of [[a, b], [b, a]]) {
+            const dx = X[q] - X[p], dy = Y[q] - Y[p];
+            const d = Math.hypot(dx, dy);
+            if (d < 1) continue;
+            const L = Math.min(d * 0.45, 10 + tr * 30);
+            const ex = X[p] + (dx / d) * L, ey = Y[p] + (dy / d) * L;
+            const col = (useAccent && G[p] > 0.05) || (useAccent && p % 4 === 0) ? accent : fg;
+            const g = ctx.createLinearGradient(X[p], Y[p], ex, ey);
+            g.addColorStop(0, hsla(col, 0.4 * tr * heroBlend));
+            g.addColorStop(1, hsla(col, 0));
+            ctx.strokeStyle = g;
+            ctx.lineWidth = tw;
+            ctx.beginPath(); wire(X[p], Y[p], ex, ey); ctx.stroke();
+          }
+        }
+        ctx.lineCap = cap;
+      }
+
       // ─── Draw: Nodes ───
       const closeFade = phase > 3.5 ? 1 - clamp01((phase - 3.5) * 2) * 0.7 : 1;
       const closeStructFade = phase > 3.5 ? clamp01((phase - 3.5) * 2) : 0;
@@ -1020,7 +1059,7 @@ const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal, cur
       for (let i = 0; i < NODE_COUNT; i++) {
         const isStructural = CLOSING_STRUCTURAL_NODES.has(i);
         const nodeFade = isStructural ? (1 - closeStructFade * 0.1) : closeFade;
-        const baseR = 1.5;
+        const baseR = 1.5 * dotRef.current;
         const baseOp = 0.50 * nodeFade; // nodes at 50% opacity
 
         // Hero-mode styled nodes
