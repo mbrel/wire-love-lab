@@ -31,26 +31,32 @@ function Index() {
   const [curvature, setCurvature] = useState(0);
 
   return (
-    <div className="relative min-h-screen">
-      <ScrollMorphCanvas
-        targetMorph={targetMorph}
-        accentStructure={accentStructure}
-        transitionSignal={transitionSignal}
-        curvature={curvature}
-      />
+    <div className="flex h-screen w-full overflow-hidden bg-background">
+      <main className="relative flex-1 overflow-hidden">
+        <ScrollMorphCanvas
+          targetMorph={targetMorph}
+          accentStructure={accentStructure}
+          transitionSignal={transitionSignal}
+          curvature={curvature}
+        />
+      </main>
 
+      <aside className="flex w-72 shrink-0 flex-col gap-8 border-l border-border bg-card px-6 py-8">
+        <div>
+          <h1 className="font-display text-2xl font-medium tracking-tight text-foreground">
+            Wire Lab
+          </h1>
+          <p className="mt-1 font-display text-sm italic text-muted-foreground">
+            A sandbox for trying new visual language.
+          </p>
+        </div>
 
-      <div className="relative z-10 flex min-h-screen flex-col items-center justify-center px-6 text-center">
-        <h1 className="mb-2 font-display text-3xl font-medium tracking-tight text-foreground md:text-4xl">
-          Wire Lab
-        </h1>
-        <p className="mb-10 font-display text-sm italic text-muted-foreground">
-          The homepage hero wires, unmodified — a sandbox for trying new visual language.
-        </p>
-
-        <div className="flex flex-col items-center gap-4">
-          <label className="flex flex-col items-center gap-1 text-xs text-muted-foreground">
-            Morph ({targetMorph.toFixed(2)})
+        <div className="flex flex-col gap-6">
+          <label className="flex flex-col gap-2 text-xs text-muted-foreground">
+            <span className="flex justify-between">
+              <span>Morph</span>
+              <span className="tabular-nums">{targetMorph.toFixed(2)}</span>
+            </span>
             <input
               type="range"
               min={0}
@@ -58,12 +64,15 @@ function Index() {
               step={0.01}
               value={targetMorph}
               onChange={(e) => setTargetMorph(Number(e.target.value))}
-              className="w-48 accent-accent"
+              className="w-full accent-accent"
             />
           </label>
 
-          <label className="flex flex-col items-center gap-1 text-xs text-muted-foreground">
-            Curve ({curvature.toFixed(2)})
+          <label className="flex flex-col gap-2 text-xs text-muted-foreground">
+            <span className="flex justify-between">
+              <span>Curve</span>
+              <span className="tabular-nums">{curvature.toFixed(2)}</span>
+            </span>
             <input
               type="range"
               min={0}
@@ -71,15 +80,17 @@ function Index() {
               step={0.01}
               value={curvature}
               onChange={(e) => setCurvature(Number(e.target.value))}
-              className="w-48 accent-accent"
+              className="w-full accent-accent"
             />
           </label>
 
-
           <button
             onClick={() => setAccentStructure((v) => !v)}
-            className={`rounded-full border border-foreground/15 px-5 py-2 text-xs tracking-wide text-foreground transition-opacity hover:opacity-70 ${
-              accentStructure ? "bg-foreground/5" : "bg-transparent"
+            aria-pressed={accentStructure}
+            className={`rounded-full border px-5 py-2 text-xs tracking-wide transition-colors ${
+              accentStructure
+                ? "border-accent bg-accent text-accent-foreground"
+                : "border-foreground/15 bg-transparent text-foreground hover:bg-foreground/5"
             }`}
           >
             Accent structure: {accentStructure ? "on" : "off"}
@@ -87,12 +98,12 @@ function Index() {
 
           <button
             onClick={() => setTransitionSignal((v) => v + 1)}
-            className="rounded-full border border-foreground/15 px-5 py-2 text-xs tracking-wide text-foreground transition-opacity hover:opacity-70"
+            className="rounded-full border border-foreground/15 px-5 py-2 text-xs tracking-wide text-foreground transition-colors hover:bg-foreground/5"
           >
             Fire ripple →
           </button>
         </div>
-      </div>
+      </aside>
     </div>
   );
 }
