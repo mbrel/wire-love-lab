@@ -228,7 +228,7 @@ export function HSVColorPicker({ value, onChange }: HSVColorPickerProps) {
       </div>
 
       {/* Bottom row: preview + RGB inputs + hex */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2">
         {/* Color preview circle */}
         <div
           className="shrink-0"
@@ -251,7 +251,7 @@ export function HSVColorPicker({ value, onChange }: HSVColorPickerProps) {
               max={255}
               value={rgb[i as 0 | 1 | 2]}
               onChange={(e) => handleRgbChange(i as 0 | 1 | 2, e.target.value)}
-              className="w-12 bg-transparent text-center font-mono text-xs text-foreground outline-none"
+              className="w-10 bg-transparent text-center font-mono text-xs text-foreground outline-none"
               style={{
                 border: "1px solid var(--border)",
                 borderRadius: "2px",
