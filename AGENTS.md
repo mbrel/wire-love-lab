@@ -12,5 +12,5 @@
 ## Rules
 
 - The wire/node canvas in `src/components/ScrollMorphCanvas.tsx` started as a verbatim port of the wire-lab repo and carries `@ts-nocheck`; keep edits minimal and additive (prop-driven) so it stays close to its source.
-- Wire segments are drawn through the `wire()` / `wireTo()` helpers inside the frame loop, which bow each segment by the `curvature` prop; add new edge drawing through them, never with raw `ctx.lineTo`, so the curve control keeps working.
+- Wire segments are drawn through the `wire()` / `wireTo()` helpers inside the frame loop, and closed shapes through `roundPoly()`, whose corners are rounded by the `curvature` prop (border-radius style); add new drawing through these helpers so the rounded-corners control keeps working.
 - Canvas colors come from the raw HSL-triplet tokens `--wire-foreground` / `--wire-accent` in `src/styles.css`, since the canvas reads them via `getComputedStyle`.
