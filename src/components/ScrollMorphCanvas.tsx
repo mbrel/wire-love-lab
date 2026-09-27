@@ -182,9 +182,10 @@ interface Props {
   targetMorph: number;
   accentStructure: boolean;
   transitionSignal: number;
+  curvature?: number;
 }
 
-const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal }: Props) => {
+const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal, curvature = 0 }: Props) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animRef = useRef<number>(0);
 
@@ -209,6 +210,9 @@ const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal }: P
   const time = useRef(0);
   const rippleT = useRef(-10);
   const rippleO = useRef({ x: 0, y: 0 });
+  // Wire curvature (0 = straight, 1 = fully bowed); eased toward the target each frame
+  const curveTarget = useRef(curvature);
+  const curveCurrent = useRef(curvature);
 
   // Signal propagation system
   const signals = useRef<SignalWave[]>([]);
@@ -241,6 +245,7 @@ const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal }: P
 
   useEffect(() => { morphTarget.current = targetMorph; }, [targetMorph]);
   useEffect(() => { accentOn.current = accentStructure; }, [accentStructure]);
+  useEffect(() => { curveTarget.current = curvature; }, [curvature]);
   useEffect(() => {
     if (transitionSignal !== signal.current) {
       signal.current = transitionSignal;
