@@ -128,35 +128,74 @@ function Toggle({
   );
 }
 
-function Index() {
-  const [targetMorph, setTargetMorph] = useState(0.2);
-  const [accentStructure, setAccentStructure] = useState(false);
-  const [transitionSignal, setTransitionSignal] = useState(0);
-  const [curvature, setCurvature] = useState(0);
-  const [trail, setTrail] = useState(0);
-  const [dotSize, setDotSize] = useState(1);
-  const [color, setColor] = useState(DEFAULT_ACCENT);
-  const [cursorPull, setCursorPull] = useState(true);
-  const [ripples, setRipples] = useState(false);
+// Hue presets from the Brel tools colour generator (DIRECTION_SWATCHES),
+// plus Martina's portfolio blue as the default.
+const PRESETS: { name: string; hex: string }[] = [
+  { name: "Martina blue", hex: DEFAULT_ACCENT },
+  { name: "Blue", hex: "#3B9CF6" },
+  { name: "Teal", hex: "#00B5B7" },
+  { name: "Green", hex: "#20B46B" },
+  { name: "Lime", hex: "#77AB31" },
+  { name: "Yellow", hex: "#AD9A00" },
+  { name: "Orange", hex: "#DE7C00" },
+  { name: "Red", hex: "#EA6A64" },
+  { name: "Pink", hex: "#DF6AA6" },
+  { name: "Purple", hex: "#A87EEB" },
+  { name: "Neutral", hex: "#A49398" },
+];
 
-  // Ripples glow in the accent colour and read poorly on rounded shapes,
-  // so they need accent on and force sharp corners while running.
-  const ripplesOn = ripples && accentStructure;
-  const cornersValue = ripplesOn ? 0 : curvature;
+const DEFAULTS = {
+  morph: 0.2,
+  curvature: 0,
+  trail: 0,
+  dotSize: 1,
+  color: DEFAULT_ACCENT,
+  custom: false,
+  cursorPull: true,
+  accent: false,
+  signals: true,
+  ripples: false,
+};
+
+function Index() {
+  const [targetMorph, setTargetMorph] = useState(DEFAULTS.morph);
+  const [accentStructure, setAccentStructure] = useState(DEFAULTS.accent);
+  const [transitionSignal, setTransitionSignal] = useState(0);
+  const [curvature, setCurvature] = useState(DEFAULTS.curvature);
+  const [trail, setTrail] = useState(DEFAULTS.trail);
+  const [dotSize, setDotSize] = useState(DEFAULTS.dotSize);
+  const [color, setColor] = useState(DEFAULTS.color);
+  const [custom, setCustom] = useState(DEFAULTS.custom);
+  const [cursorPull, setCursorPull] = useState(DEFAULTS.cursorPull);
+  const [signals, setSignals] = useState(DEFAULTS.signals);
+  const [ripples, setRipples] = useState(DEFAULTS.ripples);
+
+  // Ripples read poorly on rounded shapes, so corners go sharp while they run.
+  const cornersValue = ripples ? 0 : curvature;
+
+  const resetAll = () => {
+    setTargetMorph(DEFAULTS.morph);
+    setCurvature(DEFAULTS.curvature);
+    setTrail(DEFAULTS.trail);
+    setDotSize(DEFAULTS.dotSize);
+    setColor(DEFAULTS.color);
+    setCustom(DEFAULTS.custom);
+    setCursorPull(DEFAULTS.cursorPull);
+    setAccentStructure(DEFAULTS.accent);
+    setSignals(DEFAULTS.signals);
+    setRipples(DEFAULTS.ripples);
+  };
 
   useEffect(() => {
-    if (!ripplesOn) return;
+    if (!ripples) return;
     setTransitionSignal((v) => v + 1);
     const id = window.setInterval(() => setTransitionSignal((v) => v + 1), 3000);
     return () => window.clearInterval(id);
-  }, [ripplesOn]);
+  }, [ripples]);
 
+  // Only the canvas colour changes; the panel keeps its own blue.
   useEffect(() => {
-    const t = hexToHslTriplet(color);
-    const root = document.documentElement.style;
-    root.setProperty("--wire-accent", t);
-    root.setProperty("--accent", `hsl(${t})`);
-    root.setProperty("--ring", `hsl(${t})`);
+    document.documentElement.style.setProperty("--wire-accent", hexToHslTriplet(color));
   }, [color]);
 
   return (
@@ -187,11 +226,21 @@ function Index() {
               trail={trail}
               dotSize={dotSize}
               cursorPull={cursorPull}
+              travellingSignals={signals}
             />
           </div>
 
           <aside className="flex flex-col gap-5 self-start rounded-2xl border p-4">
-            <h2 className="text-sm font-medium">Controls</h2>
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-medium">Controls</h2>
+              <button
+                type="button"
+                onClick={resetAll}
+                className="rounded-md px-2 py-1 text-xs text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+              >
+                Reset
+              </button>
+            </div>
 
             <Slider label="Morph" value={targetMorph} min={0} max={1} onChange={setTargetMorph} />
             <Slider
@@ -200,36 +249,54 @@ function Index() {
               min={0}
               max={1}
               onChange={setCurvature}
-              disabled={ripplesOn}
+              disabled={ripples}
               hint="Turn off ripples to round the corners."
             />
             <Slider label="Fading trail" value={trail} min={0} max={1} onChange={setTrail} />
             <Slider label="Dot size" value={dotSize} min={0.5} max={2} onChange={setDotSize} />
 
             <div className="flex flex-col gap-2 text-xs text-muted-foreground">
-              <span className="flex justify-between">
-                <span>Colour</span>
+              <span>Colour</span>
+              <div className="grid grid-cols-6 gap-2">
+                {PRESETS.map((p) => (
+                  <button
+                    key={p.name}
+                    type="button"
+                    title={p.name}
+                    aria-label={p.name}
+                    onClick={() => {
+                      setColor(p.hex);
+                      setCustom(false);
+                    }}
+                    className={`aspect-square rounded-lg transition-all ${
+                      !custom && color === p.hex ? "ring-2 ring-foreground ring-offset-2" : "hover:scale-105"
+                    }`}
+                    style={{ backgroundColor: p.hex }}
+                  />
+                ))}
                 <button
                   type="button"
-                  onClick={() => setColor(DEFAULT_ACCENT)}
-                  className="underline decoration-muted-foreground/40 underline-offset-2 hover:text-foreground"
-                >
-                  Reset
-                </button>
-              </span>
-              <HSVColorPicker value={color} onChange={setColor} />
+                  title="Custom"
+                  aria-label="Custom colour"
+                  onClick={() => setCustom(true)}
+                  className={`aspect-square rounded-lg transition-all ${
+                    custom ? "ring-2 ring-foreground ring-offset-2" : "hover:scale-105"
+                  }`}
+                  style={{
+                    background: custom
+                      ? color
+                      : "conic-gradient(from 0deg, #FF4D4F, #FFB84D, #4DFF88, #4DE4FF, #4D79FF, #C24DFF, #FF4D4F)",
+                  }}
+                />
+              </div>
+              {custom && <HSVColorPicker value={color} onChange={setColor} />}
             </div>
 
             <div className="flex flex-col gap-4 border-t pt-4">
               <Toggle label="Cursor pulls wires" checked={cursorPull} onChange={setCursorPull} />
               <Toggle label="Accent structure" checked={accentStructure} onChange={setAccentStructure} />
-              <Toggle
-                label="Ripples"
-                checked={ripplesOn}
-                onChange={setRipples}
-                disabled={!accentStructure}
-                hint="Needs Accent structure on."
-              />
+              <Toggle label="Travelling signals" checked={signals} onChange={setSignals} />
+              <Toggle label="Ripples" checked={ripples} onChange={setRipples} />
             </div>
           </aside>
         </div>
