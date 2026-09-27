@@ -172,6 +172,8 @@ function Index() {
 
   // Ripples read poorly on rounded shapes, so corners go sharp while they run.
   const cornersValue = ripples ? 0 : curvature;
+  const cornersActive = cornersValue > 0.002;
+  const signalsValue = signals && !cornersActive;
 
   const resetAll = () => {
     setTargetMorph(DEFAULTS.morph);
@@ -226,7 +228,7 @@ function Index() {
               trail={trail}
               dotSize={dotSize}
               cursorPull={cursorPull}
-              travellingSignals={signals}
+              travellingSignals={signalsValue}
             />
           </div>
 
@@ -295,7 +297,13 @@ function Index() {
             <div className="flex flex-col gap-4 border-t pt-4">
               <Toggle label="Cursor pulls wires" checked={cursorPull} onChange={setCursorPull} />
               <Toggle label="Accent structure" checked={accentStructure} onChange={setAccentStructure} />
-              <Toggle label="Travelling signals" checked={signals} onChange={setSignals} />
+              <Toggle
+                label="Travelling signals"
+                checked={signalsValue}
+                onChange={setSignals}
+                disabled={cornersActive}
+                hint="Set rounded corners to 0 to use travelling signals."
+              />
               <Toggle label="Ripples" checked={ripples} onChange={setRipples} />
             </div>
           </aside>
