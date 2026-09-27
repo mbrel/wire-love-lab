@@ -62,6 +62,20 @@ function Index() {
             />
           </label>
 
+          <label className="flex flex-col items-center gap-1 text-xs text-muted-foreground">
+            Curve ({curvature.toFixed(2)})
+            <input
+              type="range"
+              min={0}
+              max={1}
+              step={0.01}
+              value={curvature}
+              onChange={(e) => setCurvature(Number(e.target.value))}
+              className="w-48 accent-accent"
+            />
+          </label>
+
+
           <button
             onClick={() => setAccentStructure((v) => !v)}
             className={`rounded-full border border-foreground/15 px-5 py-2 text-xs tracking-wide text-foreground transition-opacity hover:opacity-70 ${
