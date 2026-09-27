@@ -25,8 +25,8 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-// Martina's portfolio blue, hsl(213 100% 65%)
-const DEFAULT_ACCENT = "#4DA0FF";
+// Head Mapper blue, hsl(215 100% 62%)
+const DEFAULT_ACCENT = "#3E8FFF";
 
 function hexToHslTriplet(hex: string) {
   const m = hex.replace("#", "");
@@ -129,9 +129,9 @@ function Toggle({
 }
 
 // Hue presets from the Brel tools colour generator (DIRECTION_SWATCHES),
-// plus Martina's portfolio blue as the default.
+// plus Head Mapper blue as the default.
 const PRESETS: { name: string; hex: string }[] = [
-  { name: "Martina blue", hex: DEFAULT_ACCENT },
+  { name: "Head Mapper blue", hex: DEFAULT_ACCENT },
   { name: "Blue", hex: "#3B9CF6" },
   { name: "Teal", hex: "#00B5B7" },
   { name: "Green", hex: "#20B46B" },

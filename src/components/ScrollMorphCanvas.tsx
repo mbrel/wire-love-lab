@@ -477,9 +477,10 @@ const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal, cur
       }
 
       const css = getComputedStyle(document.documentElement);
-      const fg = css.getPropertyValue('--wire-foreground').trim();
       const accent = css.getPropertyValue('--wire-accent').trim();
       const useAccent = accentOn.current;
+      // accent structure on = the whole drawing takes the chosen colour
+      const fg = useAccent ? accent : css.getPropertyValue('--wire-foreground').trim();
 
       // ─── Signal propagation system ───
       const sigs = signals.current;
@@ -670,7 +671,7 @@ const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal, cur
           const pv = idx[(j - 1 + n) % n], c = idx[j], nx2 = idx[(j + 1) % n];
           const l1 = Math.hypot(X[c] - X[pv], Y[c] - Y[pv]);
           const l2 = Math.hypot(X[nx2] - X[c], Y[nx2] - Y[c]);
-          const rad = cv * 0.5 * Math.min(l1, l2);
+          const rad = cv * Math.min(0.22 * Math.min(l1, l2), 16); // capped so shapes keep their corners
           ctx.arcTo(X[c], Y[c], (X[c] + X[nx2]) / 2, (Y[c] + Y[nx2]) / 2, rad);
         }
         ctx.closePath();
@@ -1035,8 +1036,8 @@ const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal, cur
 
       // ─── Draw: Node trails (thicker stroke leaving each dot, fading along the wire) ───
       const tr = trailRef.current;
-      if (tr > 0.01 && phase < 0.25 && activeEdges) {
-        const tw = 0.6 + tr * 2.2;
+      if (tr > 0.01 && activeEdges) {
+        const tw = 1.5 + tr * 2.5;
         const cap = ctx.lineCap;
         ctx.lineCap = 'round';
         for (const [a, b] of activeEdges) {
@@ -1044,11 +1045,11 @@ const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal, cur
             const dx = X[q] - X[p], dy = Y[q] - Y[p];
             const d = Math.hypot(dx, dy);
             if (d < 1) continue;
-            const L = Math.min(d * 0.45, 10 + tr * 30);
+            const L = Math.min(d * 0.4, 8 + tr * 22);
             const ex = X[p] + (dx / d) * L, ey = Y[p] + (dy / d) * L;
             const col = (useAccent && G[p] > 0.05) || (useAccent && p % 4 === 0) ? accent : fg;
             const g = ctx.createLinearGradient(X[p], Y[p], ex, ey);
-            g.addColorStop(0, hsla(col, 0.4 * tr * heroBlend));
+            g.addColorStop(0, hsla(col, 0.25 + 0.55 * tr));
             g.addColorStop(1, hsla(col, 0));
             ctx.strokeStyle = g;
             ctx.lineWidth = tw;
