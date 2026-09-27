@@ -67,7 +67,7 @@
 :root {
   --radius: 0.625rem;
   --wire-foreground: 220 10% 20%;
-  --wire-accent: 215 40% 55%;
+  --wire-accent: 213 100% 65%;
   --background: hsl(40 7% 95%);
   --foreground: hsl(220 10% 20%);
   --card: hsl(40 7% 97%);
