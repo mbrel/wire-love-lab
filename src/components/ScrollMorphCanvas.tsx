@@ -185,9 +185,10 @@ interface Props {
   curvature?: number;
   trail?: number;
   dotSize?: number;
+  cursorPull?: boolean;
 }
 
-const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal, curvature = 0, trail = 0, dotSize = 1 }: Props) => {
+const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal, curvature = 0, trail = 0, dotSize = 1, cursorPull = true }: Props) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animRef = useRef<number>(0);
 
@@ -217,6 +218,7 @@ const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal, cur
   const curveCurrent = useRef(curvature);
   const trailRef = useRef(trail);
   const dotRef = useRef(dotSize);
+  const pullRef = useRef(cursorPull);
 
   // Signal propagation system
   const signals = useRef<SignalWave[]>([]);
@@ -252,6 +254,7 @@ const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal, cur
   useEffect(() => { curveTarget.current = curvature; }, [curvature]);
   useEffect(() => { trailRef.current = trail; }, [trail]);
   useEffect(() => { dotRef.current = dotSize; }, [dotSize]);
+  useEffect(() => { pullRef.current = cursorPull; }, [cursorPull]);
   useEffect(() => {
     if (transitionSignal !== signal.current) {
       signal.current = transitionSignal;
@@ -601,7 +604,7 @@ const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal, cur
       // system's nX/nY arrays, which already decay every frame above — so
       // as soon as the cursor stops moving, nodes settle back on their own
       // with the same damping already tuned for signal nudges.
-      if (!reducedMotion.current && heroBlend > 0.99 && mouseX.current > -1000) {
+      if (pullRef.current && !reducedMotion.current && heroBlend > 0.99 && mouseX.current > -1000) {
         const CURSOR_RADIUS = 170;
         const DRAG_STRENGTH = 0.9;
         const mvx = prevMouseX.current > -1000 ? mouseX.current - prevMouseX.current : 0;
