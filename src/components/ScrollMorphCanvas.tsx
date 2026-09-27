@@ -630,6 +630,28 @@ const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal, cur
       const rR = rAge * 200;
       const rO = rippleO.current;
 
+      // ─── Curvature: bow every wire to one side by a fraction of its length ───
+      curveCurrent.current += (curveTarget.current - curveCurrent.current) * Math.min(1, dt * 4);
+      const cv = curveCurrent.current;
+      const cvOn = cv > 0.002;
+      const ctrl = (x1: number, y1: number, x2: number, y2: number): [number, number] => [
+        (x1 + x2) / 2 - (y2 - y1) * cv * 0.25,
+        (y1 + y2) / 2 + (x2 - x1) * cv * 0.25,
+      ];
+      // moveTo + segment
+      const wire = (x1: number, y1: number, x2: number, y2: number) => {
+        ctx.moveTo(x1, y1);
+        if (!cvOn) { ctx.lineTo(x2, y2); return; }
+        const [cx, cy] = ctrl(x1, y1, x2, y2);
+        ctx.quadraticCurveTo(cx, cy, x2, y2);
+      };
+      // continue an existing path
+      const wireTo = (x1: number, y1: number, x2: number, y2: number) => {
+        if (!cvOn) { ctx.lineTo(x2, y2); return; }
+        const [cx, cy] = ctrl(x1, y1, x2, y2);
+        ctx.quadraticCurveTo(cx, cy, x2, y2);
+      };
+
       // ─── Compute targets & update nodes ───
       for (let i = 0; i < NODE_COUNT; i++) {
         // Hero target (always computed for blending)
