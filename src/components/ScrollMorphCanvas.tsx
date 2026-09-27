@@ -1029,7 +1029,7 @@ const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal, cur
 
       // ─── Draw: Node trails (thicker stroke leaving each dot, fading along the wire) ───
       const tr = trailRef.current;
-      if (tr > 0.01 && heroBlend > 0.01 && activeEdges) {
+      if (tr > 0.01 && phase < 0.25 && activeEdges) {
         const tw = 0.6 + tr * 2.2;
         const cap = ctx.lineCap;
         ctx.lineCap = 'round';
