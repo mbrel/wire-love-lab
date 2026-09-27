@@ -265,8 +265,8 @@ const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal, cur
 
     const init = () => {
       const dpr = window.devicePixelRatio || 1;
-      vw = window.innerWidth;
-      vh = window.innerHeight;
+      vw = canvas.parentElement?.clientWidth || window.innerWidth;
+      vh = canvas.parentElement?.clientHeight || window.innerHeight;
       canvas.width = vw * dpr;
       canvas.height = vh * dpr;
       canvas.style.width = `${vw}px`;
@@ -322,8 +322,7 @@ const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal, cur
 
     reducedMotion.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const onMouseMove = (e: MouseEvent) => {
-      mouseX.current = e.clientX;
-      mouseY.current = e.clientY;
+      { const b = canvas.getBoundingClientRect(); mouseX.current = e.clientX - b.left; mouseY.current = e.clientY - b.top; }
     };
     // Touch equivalent — same nX/nY drag physics, no separate mobile logic
     // needed. Deliberately not calling preventDefault: the finger keeps
@@ -334,8 +333,7 @@ const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal, cur
     const onTouchMove = (e: TouchEvent) => {
       const t = e.touches[0];
       if (!t) return;
-      mouseX.current = t.clientX;
-      mouseY.current = t.clientY;
+      { const b = canvas.getBoundingClientRect(); mouseX.current = t.clientX - b.left; mouseY.current = t.clientY - b.top; }
     };
     if (!reducedMotion.current) {
       window.addEventListener('mousemove', onMouseMove);
@@ -401,8 +399,8 @@ const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal, cur
       time.current += dt;
       const t = time.current;
 
-      vw = window.innerWidth;
-      vh = window.innerHeight;
+      vw = canvas.parentElement?.clientWidth || window.innerWidth;
+      vh = canvas.parentElement?.clientHeight || window.innerHeight;
       ctx.clearRect(0, 0, vw, vh);
 
       const X = nx.current, Y = ny.current, G = ng.current;
@@ -789,10 +787,11 @@ const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal, cur
         const cOp = (1 - mT) * 0.22 * heroBlend;
         if (cOp > 0.005) {
           ctx.lineWidth = 0.6;
-          for (const idx of chaosPolys.current) {
+          for (let cp = 0; cp < chaosPolys.current.length; cp++) {
+            const idx = chaosPolys.current[cp];
             if (idx.length < 3) continue;
             const mg = Math.max(...idx.map(j => G[j]));
-            ctx.strokeStyle = (useAccent && mg > 0.05) ? hsla(accent, cOp * (0.5 + mg * 0.5)) : hsla(fg, cOp);
+            ctx.strokeStyle = (useAccent && cp % 3 === 0) ? hsla(accent, cOp * 1.6) : (useAccent && mg > 0.05) ? hsla(accent, cOp * (0.5 + mg * 0.5)) : hsla(fg, cOp);
             ctx.beginPath();
             ctx.moveTo(X[idx[0]], Y[idx[0]]);
             for (let j = 1; j < idx.length; j++) wireTo(X[idx[j - 1]], Y[idx[j - 1]], X[idx[j]], Y[idx[j]]);
@@ -810,8 +809,8 @@ const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal, cur
             const idx = orderPolys.current[p];
             if (idx.length < 3) continue;
             const mg = Math.max(...idx.map(j => G[j]));
-            const isS = useAccent && mT > 0.4 && (p % 3 === 0);
-            const ta = Math.min(1, (isS ? Math.min(1, (mT - 0.4) / 0.3) : 0) + (useAccent ? mg : 0));
+            const isS = useAccent && (p % 3 === 0);
+            const ta = Math.min(1, (isS ? 1 : 0) + (useAccent ? mg : 0));
             ctx.strokeStyle = ta > 0.02 ? hsla(accent, oOp * (0.4 + ta * 0.5)) : hsla(fg, oOp);
             ctx.beginPath();
             ctx.moveTo(X[idx[0]], Y[idx[0]]);
@@ -1026,10 +1025,10 @@ const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal, cur
 
         // Hero-mode styled nodes
         if (heroBlend > 0.3) {
-          const isKey = useAccent && mT > 0.5 && (i % 4 === 0);
+          const isKey = useAccent && (i % 4 === 0);
           const glow = G[i];
           if (glow > 0.05 || isKey) {
-            const ai = Math.max(glow, isKey ? Math.min(1, (mT - 0.5) / 0.3) : 0);
+            const ai = Math.max(glow, isKey ? 1 : 0);
             const sz = baseR * (1 + glow * 0.8 + (isKey ? 0.4 : 0));
             ctx.fillStyle = hsla(accent, (baseOp + ai * 0.45) * heroBlend); // active glow toward 80-100%
             ctx.beginPath();
@@ -1088,7 +1087,7 @@ const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal, cur
     };
   }, []);
 
-  return <canvas ref={canvasRef} className="fixed inset-0 z-0 pointer-events-none" />;
+  return <canvas ref={canvasRef} className="absolute inset-0 z-0 pointer-events-none" />;
 };
 
 export default ScrollMorphCanvas;
