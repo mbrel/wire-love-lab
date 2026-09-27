@@ -80,7 +80,7 @@
   --secondary-foreground: hsl(220 10% 20%);
   --muted: hsl(40 7% 91%);
   --muted-foreground: hsl(220 6% 50%);
-  --accent: hsl(215 40% 55%);
+  --accent: hsl(213 100% 65%);
   --accent-foreground: hsl(40 7% 97%);
   --destructive: hsl(10 65% 48%);
   --destructive-foreground: hsl(40 7% 97%);
@@ -104,7 +104,7 @@
 
 .dark {
   --wire-foreground: 40 7% 92%;
-  --wire-accent: 215 55% 65%;
+  --wire-accent: 213 100% 65%;
   --background: hsl(220 10% 12%);
   --foreground: hsl(40 7% 92%);
   --card: hsl(220 10% 16%);
@@ -117,7 +117,7 @@
   --secondary-foreground: hsl(40 7% 92%);
   --muted: hsl(220 10% 20%);
   --muted-foreground: hsl(220 6% 65%);
-  --accent: hsl(215 55% 65%);
+  --accent: hsl(213 100% 65%);
   --accent-foreground: hsl(220 10% 12%);
   --destructive: hsl(10 70% 60%);
   --destructive-foreground: hsl(220 10% 12%);
