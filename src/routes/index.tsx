@@ -55,15 +55,19 @@ function Slider({
   min,
   max,
   onChange,
+  disabled,
+  hint,
 }: {
   label: string;
   value: number;
   min: number;
   max: number;
   onChange: (v: number) => void;
+  disabled?: boolean;
+  hint?: string;
 }) {
   return (
-    <label className="flex flex-col gap-2 text-xs text-muted-foreground">
+    <label className={`flex flex-col gap-2 text-xs text-muted-foreground ${disabled ? "opacity-50" : ""}`}>
       <span className="flex justify-between">
         <span>{label}</span>
         <span className="tabular-nums">{value.toFixed(2)}</span>
@@ -75,9 +79,52 @@ function Slider({
         step={0.01}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="w-full accent-accent"
+        disabled={disabled}
+        className="w-full accent-accent disabled:cursor-not-allowed"
       />
+      {disabled && hint && <span className="text-[11px]">{hint}</span>}
     </label>
+  );
+}
+
+function Toggle({
+  label,
+  checked,
+  onChange,
+  disabled,
+  hint,
+}: {
+  label: string;
+  checked: boolean;
+  onChange: (v: boolean) => void;
+  disabled?: boolean;
+  hint?: string;
+}) {
+  return (
+    <div className={`flex flex-col gap-1 ${disabled ? "opacity-50" : ""}`}>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        aria-label={label}
+        disabled={disabled}
+        onClick={() => onChange(!checked)}
+        className="flex items-center justify-between text-xs text-muted-foreground disabled:cursor-not-allowed"
+      >
+        <span className={checked ? "text-foreground" : ""}>{label}</span>
+        <span
+          aria-hidden
+          className={`relative h-5 w-9 rounded-full transition-colors ${checked ? "bg-accent" : "bg-border"}`}
+        >
+          <span
+            className={`absolute top-0.5 h-4 w-4 rounded-full bg-background shadow-sm transition-all ${
+              checked ? "left-[18px]" : "left-0.5"
+            }`}
+          />
+        </span>
+      </button>
+      {disabled && hint && <span className="text-[11px] text-muted-foreground">{hint}</span>}
+    </div>
   );
 }
 
@@ -89,6 +136,20 @@ function Index() {
   const [trail, setTrail] = useState(0);
   const [dotSize, setDotSize] = useState(1);
   const [color, setColor] = useState(DEFAULT_ACCENT);
+  const [cursorPull, setCursorPull] = useState(true);
+  const [ripples, setRipples] = useState(false);
+
+  // Ripples glow in the accent colour and read poorly on rounded shapes,
+  // so they need accent on and force sharp corners while running.
+  const ripplesOn = ripples && accentStructure;
+  const cornersValue = ripplesOn ? 0 : curvature;
+
+  useEffect(() => {
+    if (!ripplesOn) return;
+    setTransitionSignal((v) => v + 1);
+    const id = window.setInterval(() => setTransitionSignal((v) => v + 1), 3000);
+    return () => window.clearInterval(id);
+  }, [ripplesOn]);
 
   useEffect(() => {
     const t = hexToHslTriplet(color);
@@ -122,9 +183,10 @@ function Index() {
               targetMorph={targetMorph}
               accentStructure={accentStructure}
               transitionSignal={transitionSignal}
-              curvature={curvature}
+              curvature={cornersValue}
               trail={trail}
               dotSize={dotSize}
+              cursorPull={cursorPull}
             />
           </div>
 
@@ -132,7 +194,15 @@ function Index() {
             <h2 className="text-sm font-medium">Controls</h2>
 
             <Slider label="Morph" value={targetMorph} min={0} max={1} onChange={setTargetMorph} />
-            <Slider label="Rounded corners" value={curvature} min={0} max={1} onChange={setCurvature} />
+            <Slider
+              label="Rounded corners"
+              value={cornersValue}
+              min={0}
+              max={1}
+              onChange={setCurvature}
+              disabled={ripplesOn}
+              hint="Turn off ripples to round the corners."
+            />
             <Slider label="Fading trail" value={trail} min={0} max={1} onChange={setTrail} />
             <Slider label="Dot size" value={dotSize} min={0.5} max={2} onChange={setDotSize} />
 
@@ -150,32 +220,17 @@ function Index() {
               <HSVColorPicker value={color} onChange={setColor} />
             </div>
 
-            <button
-              type="button"
-              onClick={() => setAccentStructure((v) => !v)}
-              aria-pressed={accentStructure}
-              className={`rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
-                accentStructure
-                  ? "border-transparent bg-secondary text-foreground"
-                  : "text-muted-foreground hover:bg-secondary"
-              }`}
-            >
-              <span className="flex items-center justify-center gap-2">
-                <span
-                  aria-hidden
-                  className={`h-2 w-2 rounded-full ${accentStructure ? "bg-accent" : "border border-muted-foreground/50"}`}
-                />
-                Accent structure: {accentStructure ? "on" : "off"}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setTransitionSignal((v) => v + 1)}
-              className="rounded-md border px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-            >
-              Fire ripple →
-            </button>
+            <div className="flex flex-col gap-4 border-t pt-4">
+              <Toggle label="Cursor pulls wires" checked={cursorPull} onChange={setCursorPull} />
+              <Toggle label="Accent structure" checked={accentStructure} onChange={setAccentStructure} />
+              <Toggle
+                label="Ripples"
+                checked={ripplesOn}
+                onChange={setRipples}
+                disabled={!accentStructure}
+                hint="Needs Accent structure on."
+              />
+            </div>
           </aside>
         </div>
       </div>
