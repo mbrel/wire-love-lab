@@ -289,7 +289,7 @@ function Index() {
               accentStructure={accentStructure}
               transitionSignal={transitionSignal}
               curvature={cornersValue}
-              trail={trail}
+              dash={dash}
               dotSize={dotSize}
               cursorPull={cursorPull}
               travellingSignals={signalsValue}
@@ -314,28 +314,39 @@ function Index() {
             <div className="flex flex-col gap-2 text-xs text-muted-foreground">
               <span>Presets</span>
               <div className="flex flex-wrap gap-1.5">
-                {COMBO_PRESETS.map((preset) => (
-                  <button
-                    key={preset.name}
-                    type="button"
-                    onClick={() => applyValues(preset.values)}
-                    className="rounded-full border px-2.5 py-1 text-[11px] transition-colors hover:bg-secondary hover:text-foreground"
-                  >
-                    {preset.name}
-                  </button>
-                ))}
+                {COMBO_PRESETS.map((preset) => {
+                  const isActive = activePreset === preset.name;
+                  return (
+                    <button
+                      key={preset.name}
+                      type="button"
+                      aria-pressed={isActive}
+                      onClick={() => applyValues(preset.values)}
+                      className={`rounded-full border px-2.5 py-1 text-[11px] transition-colors ${
+                        isActive
+                          ? "border-accent bg-accent text-accent-foreground"
+                          : "hover:bg-secondary hover:text-foreground"
+                      }`}
+                    >
+                      {preset.name}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
-            <Slider label="Morph" value={targetMorph} min={0} max={1} onChange={setTargetMorph} />
-            <Slider
-              label="Rounded corners"
-              value={cornersValue}
-              min={0}
-              max={1}
-              onChange={setCurvature}
-            />
-            <Slider label="Tapered line" value={trail} min={0} max={1} onChange={setTrail} />
+            <div className="flex flex-col gap-5 border-t pt-5">
+              <Slider label="Morph" value={targetMorph} min={0} max={1} onChange={setTargetMorph} />
+              <Slider
+                label="Rounded corners"
+                value={cornersValue}
+                min={0}
+                max={1}
+                onChange={setCurvature}
+              />
+              <Slider label="Dashed wires" value={dash} min={0} max={1} onChange={setDash} />
+            </div>
+
             <Slider label="Dot size" value={dotSize} min={0.5} max={2} onChange={setDotSize} />
 
             <div className="flex flex-col gap-2 text-xs text-muted-foreground">
