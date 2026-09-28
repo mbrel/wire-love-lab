@@ -45,7 +45,7 @@ export default function DrawCanvas(props: Props) {
   useEffect(() => {
     const s = state.current;
     if (!props.transitionSignal || s.nodes.length === 0) return;
-    const n = s.nodes[s.last >= 0 ? s.last : s.nodes.length - 1];
+    const n = s.nodes[s.last >= 0 ? s.last : s.nodes.length - 1]!;
     s.ripple = { x: n.x, y: n.y, start: performance.now() };
   }, [props.transitionSignal]);
 
@@ -101,12 +101,12 @@ export default function DrawCanvas(props: Props) {
       const p = pos(e);
       s.mouse = p;
       if (!s.drawing || s.last < 0) return;
-      const l = s.nodes[s.last];
+      const l = s.nodes[s.last]!;
       const d = Math.hypot(p.x - l.x, p.y - l.y);
       if (d >= SPACING) {
         const steps = Math.floor(d / SPACING);
         for (let i = 1; i <= steps; i++) {
-          const cur = s.nodes[s.last];
+          const cur = s.nodes[s.last]!;
           const t = SPACING / Math.hypot(p.x - cur.x, p.y - cur.y);
           addNode(cur.x + (p.x - cur.x) * t, cur.y + (p.y - cur.y) * t);
         }
@@ -164,8 +164,8 @@ export default function DrawCanvas(props: Props) {
       ctx.lineWidth = 1;
       ctx.setLineDash(p.dash > 0.01 ? [10 - p.dash * 7, 1 + p.dash * 11] : []);
       for (const e of s.edges) {
-        const a = s.nodes[e.a];
-        const b = s.nodes[e.b];
+        const a = s.nodes[e.a]!;
+        const b = s.nodes[e.b]!;
         const { cx, cy } = ctrl(a, b);
         const g = glow((a.x + b.x) / 2, (a.y + b.y) / 2);
         ctx.strokeStyle = g > 0.05 ? col(ac, 0.5 + g * 0.5) : col(base, 0.55);
@@ -186,7 +186,7 @@ export default function DrawCanvas(props: Props) {
         for (const sg of s.signals) {
           sg.t += 0.025;
           if (sg.t > 1) {
-            const end = s.edges[sg.edge].b;
+            const end = s.edges[sg.edge]!.b;
             const next = s.edges.findIndex((e) => e.a === end);
             if (next >= 0) {
               sg.edge = next;
@@ -195,8 +195,8 @@ export default function DrawCanvas(props: Props) {
           }
           const e = s.edges[sg.edge];
           if (!e || sg.t > 1) continue;
-          const a = s.nodes[e.a];
-          const b = s.nodes[e.b];
+          const a = s.nodes[e.a]!;
+          const b = s.nodes[e.b]!;
           const { cx, cy } = ctrl(a, b);
           const t = sg.t;
           const x = (1 - t) ** 2 * a.x + 2 * (1 - t) * t * cx + t * t * b.x;
