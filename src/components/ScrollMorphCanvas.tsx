@@ -1028,6 +1028,7 @@ const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal, cur
       }
 
       // ─── Draw: Closing structural lines ───
+      applyDash();
       if (phase > 3.5) {
         const closeT = clamp01((phase - 3.5) * 2);
         const lineAlpha = closeT * 0.28;
