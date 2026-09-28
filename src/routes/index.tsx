@@ -153,7 +153,7 @@ const PRESETS: { name: string; hex: string }[] = [
 const DEFAULTS = {
   morph: 0.2,
   curvature: 0,
-  trail: 0,
+  dash: 0,
   dotSize: 1,
   color: DEFAULT_ACCENT,
   custom: false,
@@ -163,31 +163,35 @@ const DEFAULTS = {
   ripples: false,
 };
 
+type Settings = typeof DEFAULTS;
+
 type Preset = {
   name: string;
-  values: Partial<typeof DEFAULTS>;
+  values: Settings;
 };
 
-// Curated combinations that work well together.
+// Curated combinations. Each preset is named after the control it shows off,
+// so the row at the top and the controls below use the same language.
 const COMBO_PRESETS: Preset[] = [
   { name: "Default", values: { ...DEFAULTS } },
   {
-    name: "Blueprint",
-    values: { morph: 0.55, curvature: 0, trail: 0, dotSize: 1, accent: true, signals: true, ripples: false, color: DEFAULT_ACCENT },
+    name: "Accent structure",
+    values: { ...DEFAULTS, morph: 0.55, accent: true, signals: true },
   },
   {
-    name: "Soft",
-    values: { morph: 0.35, curvature: 0.55, trail: 0, dotSize: 1.1, accent: false, signals: false, ripples: true, color: "#A87EEB" },
+    name: "Rounded corners",
+    values: { ...DEFAULTS, morph: 0.35, curvature: 0.55, dotSize: 1.1, signals: false, ripples: true, color: "#A87EEB" },
   },
   {
-    name: "Comet",
-    values: { morph: 0.2, curvature: 0, trail: 0.85, dotSize: 1.4, accent: true, signals: false, ripples: false, color: "#00B5B7" },
+    name: "Dashed wires",
+    values: { ...DEFAULTS, morph: 0.45, dash: 0.6, accent: true, signals: false, color: "#00B5B7" },
   },
   {
     name: "Minimal",
-    values: { morph: 0.1, curvature: 0, trail: 0, dotSize: 0.7, accent: false, signals: false, ripples: false, cursorPull: false, color: "#A49398" },
+    values: { ...DEFAULTS, morph: 0.1, dotSize: 0.7, cursorPull: false, signals: false, color: "#A49398" },
   },
 ];
+
 
 function Index() {
   const [targetMorph, setTargetMorph] = useState(DEFAULTS.morph);
