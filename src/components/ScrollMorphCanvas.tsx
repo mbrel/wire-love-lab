@@ -183,13 +183,13 @@ interface Props {
   accentStructure: boolean;
   transitionSignal: number;
   curvature?: number;
-  trail?: number;
+  dash?: number;
   dotSize?: number;
   cursorPull?: boolean;
   travellingSignals?: boolean;
 }
 
-const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal, curvature = 0, trail = 0, dotSize = 1, cursorPull = true, travellingSignals = true }: Props) => {
+const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal, curvature = 0, dash = 0, dotSize = 1, cursorPull = true, travellingSignals = true }: Props) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animRef = useRef<number>(0);
 
