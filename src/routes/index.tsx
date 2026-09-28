@@ -175,15 +175,15 @@ type Preset = {
 const COMBO_PRESETS: Preset[] = [
   { name: "Default", values: { ...DEFAULTS } },
   {
-    name: "Accent structure",
+    name: "Blueprint",
     values: { ...DEFAULTS, morph: 0.55, accent: true, signals: true },
   },
   {
-    name: "Rounded corners",
-    values: { ...DEFAULTS, morph: 0.55, curvature: 0.8, dotSize: 1.1, signals: false, ripples: true, color: "#A87EEB" },
+    name: "Soft",
+    values: { ...DEFAULTS, morph: 0.25, curvature: 0.75, dotSize: 1, signals: false, ripples: true, color: "#A87EEB" },
   },
   {
-    name: "Dashed wires",
+    name: "Draft",
     values: { ...DEFAULTS, morph: 0.45, dash: 0.6, accent: true, signals: true, color: "#00B5B7" },
   },
   {
@@ -337,13 +337,7 @@ function Index() {
 
             <div className="flex flex-col gap-5 border-t pt-5">
               <Slider label="Morph" value={targetMorph} min={0} max={1} onChange={setTargetMorph} />
-              <Slider
-                label="Rounded corners"
-                value={cornersValue}
-                min={0}
-                max={1}
-                onChange={setCurvature}
-              />
+              <Slider label="Softness" value={cornersValue} min={0} max={1} onChange={setCurvature} />
               <Slider label="Dashed wires" value={dash} min={0} max={1} onChange={setDash} />
               <Slider label="Dot size" value={dotSize} min={0.5} max={2} onChange={setDotSize} />
             </div>
@@ -394,7 +388,7 @@ function Index() {
                 checked={signalsValue}
                 onChange={setSignals}
                 disabled={cornersActive}
-                hint="Set rounded corners to 0 to use travelling signals."
+                hint="Set Softness to 0 to use travelling signals."
               />
               <Toggle label="Ripples" checked={ripples} onChange={setRipples} />
             </div>
