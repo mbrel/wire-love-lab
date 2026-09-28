@@ -345,9 +345,9 @@ function Index() {
                 onChange={setCurvature}
               />
               <Slider label="Dashed wires" value={dash} min={0} max={1} onChange={setDash} />
+              <Slider label="Dot size" value={dotSize} min={0.5} max={2} onChange={setDotSize} />
             </div>
 
-            <Slider label="Dot size" value={dotSize} min={0.5} max={2} onChange={setDotSize} />
 
             <div className="flex flex-col gap-2 text-xs text-muted-foreground">
               <span>Colour</span>
