@@ -871,11 +871,13 @@ const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal, cur
         if (rActive) {
           const ro = Math.max(0, 0.08 * (1 - rAge / 3)) * heroBlend;
           if (ro > 0.003) {
+            clearDash();
             ctx.strokeStyle = hsla(accent, ro);
             ctx.lineWidth = 0.5;
             ctx.beginPath();
             ctx.arc(rO.x, rO.y, rR, 0, Math.PI * 2);
             ctx.stroke();
+            applyDash();
           }
         }
       }
@@ -987,7 +989,8 @@ const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal, cur
         }
       }
 
-      // ─── Draw: Signal edge pulses ───
+      // ─── Draw: Signal edge pulses (always solid) ───
+      clearDash();
       for (const sig of sigs) {
         const age = t - sig.startTime;
         for (const [a, b] of sig.edges) {
@@ -1042,33 +1045,10 @@ const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal, cur
         }
       }
 
-      // ─── Draw: Node tapers (thick core beside each dot, thinning along the wire) ───
-      // Filled wedges (not round-capped strokes) so overlapping tapers at a node
-      // merge into a soft core instead of a starburst.
-      const tr = trailRef.current;
-      if (tr > 0.01 && activeEdges) {
-        for (const [a, b] of activeEdges) {
-          for (const [p, q] of [[a, b], [b, a]]) {
-            const dx = X[q] - X[p], dy = Y[q] - Y[p];
-            const d = Math.hypot(dx, dy);
-            if (d < 1) continue;
-            const ux = dx / d, uy = dy / d;
-            const px = -uy, py = ux; // perpendicular
-            const L = Math.min(d * 0.5, 10 + tr * 26);
-            const w0 = (0.5 + tr * 1.7) * dotRef.current; // half-width at the dot
-            const w1 = 0.12; // half-width at the tip (nearly a point)
-            const col = (useAccent && G[p] > 0.05) || (useAccent && p % 4 === 0) ? accent : fg;
-            ctx.fillStyle = hsla(col, 0.16 + 0.3 * tr);
-            ctx.beginPath();
-            ctx.moveTo(X[p] + px * w0, Y[p] + py * w0);
-            ctx.lineTo(X[p] + ux * L + px * w1, Y[p] + uy * L + py * w1);
-            ctx.lineTo(X[p] + ux * L - px * w1, Y[p] + uy * L - py * w1);
-            ctx.lineTo(X[p] - px * w0, Y[p] - py * w0);
-            ctx.closePath();
-            ctx.fill();
-          }
-        }
-      }
+      // Dots and pulses stay solid regardless of the dashed-wire setting.
+      clearDash();
+
+
 
       // ─── Draw: Nodes ───
       const closeFade = phase > 3.5 ? 1 - clamp01((phase - 3.5) * 2) * 0.7 : 1;
