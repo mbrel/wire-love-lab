@@ -217,7 +217,7 @@ const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal, cur
   // Wire curvature (0 = straight, 1 = fully bowed); eased toward the target each frame
   const curveTarget = useRef(curvature);
   const curveCurrent = useRef(curvature);
-  const trailRef = useRef(trail);
+  const dashRef = useRef(dash);
   const dotRef = useRef(dotSize);
   const pullRef = useRef(cursorPull);
   const sigOnRef = useRef(travellingSignals);
@@ -254,7 +254,7 @@ const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal, cur
   useEffect(() => { morphTarget.current = targetMorph; }, [targetMorph]);
   useEffect(() => { accentOn.current = accentStructure; }, [accentStructure]);
   useEffect(() => { curveTarget.current = curvature; }, [curvature]);
-  useEffect(() => { trailRef.current = trail; }, [trail]);
+  useEffect(() => { dashRef.current = dash; }, [dash]);
   useEffect(() => { dotRef.current = dotSize; }, [dotSize]);
   useEffect(() => { pullRef.current = cursorPull; }, [cursorPull]);
   useEffect(() => { sigOnRef.current = travellingSignals; }, [travellingSignals]);
