@@ -285,6 +285,22 @@ function Index() {
 
             </div>
 
+            <div className="flex flex-col gap-2 text-xs text-muted-foreground">
+              <span>Presets</span>
+              <div className="flex flex-wrap gap-1.5">
+                {COMBO_PRESETS.map((preset) => (
+                  <button
+                    key={preset.name}
+                    type="button"
+                    onClick={() => applyValues(preset.values)}
+                    className="rounded-full border px-2.5 py-1 text-[11px] transition-colors hover:bg-secondary hover:text-foreground"
+                  >
+                    {preset.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+
             <Slider label="Morph" value={targetMorph} min={0} max={1} onChange={setTargetMorph} />
             <Slider
               label="Rounded corners"
