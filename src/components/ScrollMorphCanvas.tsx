@@ -183,13 +183,13 @@ interface Props {
   accentStructure: boolean;
   transitionSignal: number;
   curvature?: number;
-  trail?: number;
+  dash?: number;
   dotSize?: number;
   cursorPull?: boolean;
   travellingSignals?: boolean;
 }
 
-const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal, curvature = 0, trail = 0, dotSize = 1, cursorPull = true, travellingSignals = true }: Props) => {
+const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal, curvature = 0, dash = 0, dotSize = 1, cursorPull = true, travellingSignals = true }: Props) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animRef = useRef<number>(0);
 
@@ -217,7 +217,7 @@ const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal, cur
   // Wire curvature (0 = straight, 1 = fully bowed); eased toward the target each frame
   const curveTarget = useRef(curvature);
   const curveCurrent = useRef(curvature);
-  const trailRef = useRef(trail);
+  const dashRef = useRef(dash);
   const dotRef = useRef(dotSize);
   const pullRef = useRef(cursorPull);
   const sigOnRef = useRef(travellingSignals);
@@ -254,7 +254,7 @@ const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal, cur
   useEffect(() => { morphTarget.current = targetMorph; }, [targetMorph]);
   useEffect(() => { accentOn.current = accentStructure; }, [accentStructure]);
   useEffect(() => { curveTarget.current = curvature; }, [curvature]);
-  useEffect(() => { trailRef.current = trail; }, [trail]);
+  useEffect(() => { dashRef.current = dash; }, [dash]);
   useEffect(() => { dotRef.current = dotSize; }, [dotSize]);
   useEffect(() => { pullRef.current = cursorPull; }, [cursorPull]);
   useEffect(() => { sigOnRef.current = travellingSignals; }, [travellingSignals]);
@@ -647,6 +647,14 @@ const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal, cur
       const cvOn = cv > 0.002;
       ctx.lineJoin = cvOn ? 'round' : 'miter';
       ctx.lineCap = cvOn ? 'round' : 'butt';
+      // ─── Dashed wires: 0 = solid, 1 = widely spaced technical dashes ───
+      const dsh = dashRef.current;
+      const dshOn = dsh > 0.01;
+      // dash length shrinks and the gap grows as the control rises
+      const dashPattern: number[] = dshOn ? [10 - dsh * 7, 1 + dsh * 11] : [];
+      const applyDash = () => ctx.setLineDash(dashPattern);
+      const clearDash = () => ctx.setLineDash([]);
+      applyDash();
       // moveTo + straight segment
       const wire = (x1: number, y1: number, x2: number, y2: number) => {
         ctx.moveTo(x1, y1);
@@ -863,11 +871,13 @@ const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal, cur
         if (rActive) {
           const ro = Math.max(0, 0.08 * (1 - rAge / 3)) * heroBlend;
           if (ro > 0.003) {
+            clearDash();
             ctx.strokeStyle = hsla(accent, ro);
             ctx.lineWidth = 0.5;
             ctx.beginPath();
             ctx.arc(rO.x, rO.y, rR, 0, Math.PI * 2);
             ctx.stroke();
+            applyDash();
           }
         }
       }
@@ -979,7 +989,8 @@ const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal, cur
         }
       }
 
-      // ─── Draw: Signal edge pulses ───
+      // ─── Draw: Signal edge pulses (always solid) ───
+      clearDash();
       for (const sig of sigs) {
         const age = t - sig.startTime;
         for (const [a, b] of sig.edges) {
@@ -1017,6 +1028,7 @@ const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal, cur
       }
 
       // ─── Draw: Closing structural lines ───
+      applyDash();
       if (phase > 3.5) {
         const closeT = clamp01((phase - 3.5) * 2);
         const lineAlpha = closeT * 0.28;
@@ -1034,33 +1046,10 @@ const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal, cur
         }
       }
 
-      // ─── Draw: Node tapers (thick core beside each dot, thinning along the wire) ───
-      // Filled wedges (not round-capped strokes) so overlapping tapers at a node
-      // merge into a soft core instead of a starburst.
-      const tr = trailRef.current;
-      if (tr > 0.01 && activeEdges) {
-        for (const [a, b] of activeEdges) {
-          for (const [p, q] of [[a, b], [b, a]]) {
-            const dx = X[q] - X[p], dy = Y[q] - Y[p];
-            const d = Math.hypot(dx, dy);
-            if (d < 1) continue;
-            const ux = dx / d, uy = dy / d;
-            const px = -uy, py = ux; // perpendicular
-            const L = Math.min(d * 0.5, 10 + tr * 26);
-            const w0 = (0.5 + tr * 1.7) * dotRef.current; // half-width at the dot
-            const w1 = 0.12; // half-width at the tip (nearly a point)
-            const col = (useAccent && G[p] > 0.05) || (useAccent && p % 4 === 0) ? accent : fg;
-            ctx.fillStyle = hsla(col, 0.16 + 0.3 * tr);
-            ctx.beginPath();
-            ctx.moveTo(X[p] + px * w0, Y[p] + py * w0);
-            ctx.lineTo(X[p] + ux * L + px * w1, Y[p] + uy * L + py * w1);
-            ctx.lineTo(X[p] + ux * L - px * w1, Y[p] + uy * L - py * w1);
-            ctx.lineTo(X[p] - px * w0, Y[p] - py * w0);
-            ctx.closePath();
-            ctx.fill();
-          }
-        }
-      }
+      // Dots and pulses stay solid regardless of the dashed-wire setting.
+      clearDash();
+
+
 
       // ─── Draw: Nodes ───
       const closeFade = phase > 3.5 ? 1 - clamp01((phase - 3.5) * 2) * 0.7 : 1;

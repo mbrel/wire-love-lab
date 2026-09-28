@@ -153,7 +153,7 @@ const PRESETS: { name: string; hex: string }[] = [
 const DEFAULTS = {
   morph: 0.2,
   curvature: 0,
-  trail: 0,
+  dash: 0,
   dotSize: 1,
   color: DEFAULT_ACCENT,
   custom: false,
@@ -163,38 +163,42 @@ const DEFAULTS = {
   ripples: false,
 };
 
+type Settings = typeof DEFAULTS;
+
 type Preset = {
   name: string;
-  values: Partial<typeof DEFAULTS>;
+  values: Settings;
 };
 
-// Curated combinations that work well together.
+// Curated combinations. Each preset is named after the control it shows off,
+// so the row at the top and the controls below use the same language.
 const COMBO_PRESETS: Preset[] = [
   { name: "Default", values: { ...DEFAULTS } },
   {
-    name: "Blueprint",
-    values: { morph: 0.55, curvature: 0, trail: 0, dotSize: 1, accent: true, signals: true, ripples: false, color: DEFAULT_ACCENT },
+    name: "Accent structure",
+    values: { ...DEFAULTS, morph: 0.55, accent: true, signals: true },
   },
   {
-    name: "Soft",
-    values: { morph: 0.35, curvature: 0.55, trail: 0, dotSize: 1.1, accent: false, signals: false, ripples: true, color: "#A87EEB" },
+    name: "Rounded corners",
+    values: { ...DEFAULTS, morph: 0.35, curvature: 0.55, dotSize: 1.1, signals: false, ripples: true, color: "#A87EEB" },
   },
   {
-    name: "Comet",
-    values: { morph: 0.2, curvature: 0, trail: 0.85, dotSize: 1.4, accent: true, signals: false, ripples: false, color: "#00B5B7" },
+    name: "Dashed wires",
+    values: { ...DEFAULTS, morph: 0.45, dash: 0.6, accent: true, signals: false, color: "#00B5B7" },
   },
   {
     name: "Minimal",
-    values: { morph: 0.1, curvature: 0, trail: 0, dotSize: 0.7, accent: false, signals: false, ripples: false, cursorPull: false, color: "#A49398" },
+    values: { ...DEFAULTS, morph: 0.1, dotSize: 0.7, cursorPull: false, signals: false, color: "#A49398" },
   },
 ];
+
 
 function Index() {
   const [targetMorph, setTargetMorph] = useState(DEFAULTS.morph);
   const [accentStructure, setAccentStructure] = useState(DEFAULTS.accent);
   const [transitionSignal, setTransitionSignal] = useState(0);
   const [curvature, setCurvature] = useState(DEFAULTS.curvature);
-  const [trail, setTrail] = useState(DEFAULTS.trail);
+  const [dash, setDash] = useState(DEFAULTS.dash);
   const [dotSize, setDotSize] = useState(DEFAULTS.dotSize);
   const [color, setColor] = useState(DEFAULTS.color);
   const [custom, setCustom] = useState(DEFAULTS.custom);
@@ -206,19 +210,41 @@ function Index() {
   const cornersActive = cornersValue > 0.002;
   const signalsValue = signals && !cornersActive;
 
-  const applyValues = (values: Partial<typeof DEFAULTS>) => {
-    const v = { ...DEFAULTS, ...values };
-    setTargetMorph(v.morph);
-    setCurvature(v.curvature);
-    setTrail(v.trail);
-    setDotSize(v.dotSize);
-    setColor(v.color);
-    setCustom(v.custom);
-    setCursorPull(v.cursorPull);
-    setAccentStructure(v.accent);
-    setSignals(v.signals);
-    setRipples(v.ripples);
+  // Current settings, used to highlight whichever preset matches exactly.
+  const current: Settings = {
+    morph: targetMorph,
+    curvature,
+    dash,
+    dotSize,
+    color,
+    custom,
+    cursorPull,
+    accent: accentStructure,
+    signals,
+    ripples,
   };
+  const activePreset =
+    COMBO_PRESETS.find((p) =>
+      (Object.keys(DEFAULTS) as (keyof Settings)[]).every((k) => {
+        const a = p.values[k];
+        const b = current[k];
+        return typeof a === "number" && typeof b === "number" ? Math.abs(a - b) < 0.005 : a === b;
+      }),
+    )?.name ?? null;
+
+  const applyValues = (values: Settings) => {
+    setTargetMorph(values.morph);
+    setCurvature(values.curvature);
+    setDash(values.dash);
+    setDotSize(values.dotSize);
+    setColor(values.color);
+    setCustom(values.custom);
+    setCursorPull(values.cursorPull);
+    setAccentStructure(values.accent);
+    setSignals(values.signals);
+    setRipples(values.ripples);
+  };
+
 
   const resetAll = () => applyValues(DEFAULTS);
 
@@ -263,7 +289,7 @@ function Index() {
               accentStructure={accentStructure}
               transitionSignal={transitionSignal}
               curvature={cornersValue}
-              trail={trail}
+              dash={dash}
               dotSize={dotSize}
               cursorPull={cursorPull}
               travellingSignals={signalsValue}
@@ -288,29 +314,40 @@ function Index() {
             <div className="flex flex-col gap-2 text-xs text-muted-foreground">
               <span>Presets</span>
               <div className="flex flex-wrap gap-1.5">
-                {COMBO_PRESETS.map((preset) => (
-                  <button
-                    key={preset.name}
-                    type="button"
-                    onClick={() => applyValues(preset.values)}
-                    className="rounded-full border px-2.5 py-1 text-[11px] transition-colors hover:bg-secondary hover:text-foreground"
-                  >
-                    {preset.name}
-                  </button>
-                ))}
+                {COMBO_PRESETS.map((preset) => {
+                  const isActive = activePreset === preset.name;
+                  return (
+                    <button
+                      key={preset.name}
+                      type="button"
+                      aria-pressed={isActive}
+                      onClick={() => applyValues(preset.values)}
+                      className={`rounded-full border px-2.5 py-1 text-[11px] transition-colors ${
+                        isActive
+                          ? "border-accent bg-accent text-accent-foreground"
+                          : "hover:bg-secondary hover:text-foreground"
+                      }`}
+                    >
+                      {preset.name}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
-            <Slider label="Morph" value={targetMorph} min={0} max={1} onChange={setTargetMorph} />
-            <Slider
-              label="Rounded corners"
-              value={cornersValue}
-              min={0}
-              max={1}
-              onChange={setCurvature}
-            />
-            <Slider label="Tapered line" value={trail} min={0} max={1} onChange={setTrail} />
-            <Slider label="Dot size" value={dotSize} min={0.5} max={2} onChange={setDotSize} />
+            <div className="flex flex-col gap-5 border-t pt-5">
+              <Slider label="Morph" value={targetMorph} min={0} max={1} onChange={setTargetMorph} />
+              <Slider
+                label="Rounded corners"
+                value={cornersValue}
+                min={0}
+                max={1}
+                onChange={setCurvature}
+              />
+              <Slider label="Dashed wires" value={dash} min={0} max={1} onChange={setDash} />
+              <Slider label="Dot size" value={dotSize} min={0.5} max={2} onChange={setDotSize} />
+            </div>
+
 
             <div className="flex flex-col gap-2 text-xs text-muted-foreground">
               <span>Colour</span>
