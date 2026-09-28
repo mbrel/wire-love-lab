@@ -1,3 +1,4 @@
+import { ArrowCounterClockwise } from "@phosphor-icons/react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import ScrollMorphCanvas from "@/components/ScrollMorphCanvas";
@@ -246,10 +247,13 @@ function Index() {
               <button
                 type="button"
                 onClick={resetAll}
-                className="rounded-md px-2 py-1 text-xs text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                aria-label="Reset all controls"
+                title="Reset all controls"
+                className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
               >
-                Reset
+                <ArrowCounterClockwise size={16} />
               </button>
+
             </div>
 
             <Slider label="Morph" value={targetMorph} min={0} max={1} onChange={setTargetMorph} />
