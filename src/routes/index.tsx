@@ -66,6 +66,8 @@ function Slider({
   disabled?: boolean;
   hint?: string;
 }) {
+  const progress = ((value - min) / (max - min)) * 100;
+
   return (
     <label className={`flex flex-col gap-2 text-xs text-muted-foreground ${disabled ? "opacity-50" : ""}`}>
       <span className="flex justify-between">
@@ -80,7 +82,8 @@ function Slider({
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
         disabled={disabled}
-        className="w-full accent-accent disabled:cursor-not-allowed"
+        className="control-slider w-full disabled:cursor-not-allowed"
+        style={{ "--slider-progress": `${progress}%` } as React.CSSProperties}
       />
       {disabled && hint && <span className="text-[11px]">{hint}</span>}
     </label>
@@ -170,8 +173,7 @@ function Index() {
   const [signals, setSignals] = useState(DEFAULTS.signals);
   const [ripples, setRipples] = useState(DEFAULTS.ripples);
 
-  // Ripples read poorly on rounded shapes, so corners go sharp while they run.
-  const cornersValue = ripples ? 0 : curvature;
+  const cornersValue = curvature;
   const cornersActive = cornersValue > 0.002;
   const signalsValue = signals && !cornersActive;
 
@@ -251,8 +253,6 @@ function Index() {
               min={0}
               max={1}
               onChange={setCurvature}
-              disabled={ripples}
-              hint="Turn off ripples to round the corners."
             />
             <Slider label="Tapered line" value={trail} min={0} max={1} onChange={setTrail} />
             <Slider label="Dot size" value={dotSize} min={0.5} max={2} onChange={setDotSize} />
