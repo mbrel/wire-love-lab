@@ -12,41 +12,43 @@ type Props = {
   clearSignal: number;
 };
 
-type Node = { x: number; y: number; born: number };
-type Edge = { a: number; b: number };
-type Signal = { edge: number; t: number; dir: 1 | -1 };
+type Pt = { x: number; y: number };
+type Stroke = { pts: Pt[]; dots: number[]; seed: number; done: number };
+type Signal = { stroke: number; t: number };
 
-const SPACING = 26;
+const STEP = 5; // px between sampled points
+const PAUSE_MS = 220; // holding still this long drops a dot
 
-/** Empty canvas where dragging drops dots joined by wires, styled by the panel controls. */
+/**
+ * Empty canvas where one continuous line follows the cursor. Pausing drops a
+ * dot; once released, the line breathes like the core wire canvas.
+ */
 export default function DrawCanvas(props: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const propsRef = useRef(props);
   propsRef.current = props;
   const state = useRef({
-    nodes: [] as Node[],
-    edges: [] as Edge[],
+    strokes: [] as Stroke[],
     signals: [] as Signal[],
     ripple: null as null | { x: number; y: number; start: number },
-    mouse: null as null | { x: number; y: number },
+    mouse: null as null | Pt,
     drawing: false,
-    last: -1,
+    lastMove: 0,
   });
 
   useEffect(() => {
     const s = state.current;
-    s.nodes = [];
-    s.edges = [];
+    s.strokes = [];
     s.signals = [];
     s.ripple = null;
-    s.last = -1;
   }, [props.clearSignal]);
 
   useEffect(() => {
     const s = state.current;
-    if (!props.transitionSignal || s.nodes.length === 0) return;
-    const n = s.nodes[s.last >= 0 ? s.last : s.nodes.length - 1]!;
-    s.ripple = { x: n.x, y: n.y, start: performance.now() };
+    const st = s.strokes[s.strokes.length - 1];
+    if (!props.transitionSignal || !st) return;
+    const d = st.pts[st.dots[st.dots.length - 1] ?? 0]!;
+    s.ripple = { x: d.x, y: d.y, start: performance.now() };
   }, [props.transitionSignal]);
 
   useEffect(() => {
@@ -71,48 +73,38 @@ export default function DrawCanvas(props: Props) {
       const r = canvas.getBoundingClientRect();
       return { x: e.clientX - r.left, y: e.clientY - r.top };
     };
-
-    const addNode = (x: number, y: number) => {
-      const p = propsRef.current;
-      const idx = s.nodes.length;
-      s.nodes.push({ x, y, born: performance.now() });
-      if (s.last >= 0) s.edges.push({ a: s.last, b: idx });
-      // Morph adds extra links to nearby dots, building a web.
-      const extra = Math.round(p.morph * 3);
-      if (extra > 0) {
-        const near = s.nodes
-          .map((n, i) => ({ i, d: Math.hypot(n.x - x, n.y - y) }))
-          .filter((o) => o.i !== idx && o.i !== s.last && o.d < 90 + p.morph * 60)
-          .sort((a, b) => a.d - b.d)
-          .slice(0, extra);
-        for (const o of near) s.edges.push({ a: o.i, b: idx });
-      }
-      s.last = idx;
-    };
+    const cur = () => s.strokes[s.strokes.length - 1];
 
     const down = (e: PointerEvent) => {
       canvas.setPointerCapture(e.pointerId);
-      s.drawing = true;
-      s.last = -1;
       const p = pos(e);
-      addNode(p.x, p.y);
+      s.drawing = true;
+      s.lastMove = performance.now();
+      s.strokes.push({ pts: [p], dots: [0], seed: Math.random() * 100, done: 0 });
     };
     const move = (e: PointerEvent) => {
       const p = pos(e);
       s.mouse = p;
-      if (!s.drawing || s.last < 0) return;
-      const l = s.nodes[s.last]!;
-      const d = Math.hypot(p.x - l.x, p.y - l.y);
-      if (d >= SPACING) {
-        const steps = Math.floor(d / SPACING);
-        for (let i = 1; i <= steps; i++) {
-          const cur = s.nodes[s.last]!;
-          const t = SPACING / Math.hypot(p.x - cur.x, p.y - cur.y);
-          addNode(cur.x + (p.x - cur.x) * t, cur.y + (p.y - cur.y) * t);
-        }
+      const st = cur();
+      if (!s.drawing || !st) return;
+      let last = st.pts[st.pts.length - 1]!;
+      let d = Math.hypot(p.x - last.x, p.y - last.y);
+      if (d < STEP) return;
+      s.lastMove = performance.now();
+      while (d >= STEP) {
+        const t = STEP / d;
+        last = { x: last.x + (p.x - last.x) * t, y: last.y + (p.y - last.y) * t };
+        st.pts.push(last);
+        d = Math.hypot(p.x - last.x, p.y - last.y);
       }
     };
     const up = () => {
+      const st = cur();
+      if (s.drawing && st) {
+        const end = st.pts.length - 1;
+        if (st.dots[st.dots.length - 1] !== end) st.dots.push(end);
+        st.done = performance.now();
+      }
       s.drawing = false;
     };
     const leave = () => {
@@ -124,6 +116,20 @@ export default function DrawCanvas(props: Props) {
     canvas.addEventListener("pointercancel", up);
     canvas.addEventListener("pointerleave", leave);
 
+    // Smooth a polyline with a moving average; softness widens the window.
+    const smooth = (pts: Pt[], radius: number) => {
+      if (radius < 1) return pts;
+      return pts.map((_, i) => {
+        if (i === 0 || i === pts.length - 1) return pts[i]!;
+        let x = 0, y = 0, n = 0;
+        for (let k = -radius; k <= radius; k++) {
+          const q = pts[Math.min(pts.length - 1, Math.max(0, i + k))]!;
+          x += q.x; y += q.y; n++;
+        }
+        return { x: x / n, y: y / n };
+      });
+    };
+
     const frame = (now: number) => {
       const p = propsRef.current;
       const r = canvas.getBoundingClientRect();
@@ -134,6 +140,13 @@ export default function DrawCanvas(props: Props) {
       const base = p.accentStructure ? ac : fg;
       const col = (c: string, a: number) => `hsl(${c} / ${a})`;
 
+      // Pause detection: holding still while drawing drops a dot.
+      const live = cur();
+      if (s.drawing && live && now - s.lastMove > PAUSE_MS) {
+        const end = live.pts.length - 1;
+        if (live.dots[live.dots.length - 1] !== end) live.dots.push(end);
+      }
+
       const ripple = s.ripple;
       const rippleR = ripple ? ((now - ripple.start) / 1000) * 200 : -1;
       if (ripple && rippleR > 600) s.ripple = null;
@@ -143,82 +156,87 @@ export default function DrawCanvas(props: Props) {
         return Math.max(0, 1 - d / 40) * Math.max(0, 1 - rippleR / 600);
       };
 
-      const ctrl = (a: Node, b: Node) => {
-        const mx = (a.x + b.x) / 2;
-        const my = (a.y + b.y) / 2;
-        const dx = b.x - a.x;
-        const dy = b.y - a.y;
-        const len = Math.hypot(dx, dy) || 1;
-        let cx = mx + (-dy / len) * len * 0.35 * p.curvature;
-        let cy = my + (dx / len) * len * 0.35 * p.curvature;
-        if (p.cursorPull && s.mouse && !s.drawing) {
-          const md = Math.hypot(s.mouse.x - mx, s.mouse.y - my);
-          const f = Math.max(0, 1 - md / 140) * 0.5;
-          cx += (s.mouse.x - cx) * f;
-          cy += (s.mouse.y - cy) * f;
-        }
-        return { cx, cy };
-      };
+      // Compute the animated shape of each stroke.
+      const shapes = s.strokes.map((st, si) => {
+        const isLive = s.drawing && si === s.strokes.length - 1;
+        const breathe = isLive ? 0 : Math.min(1, (now - st.done) / 900);
+        const amp = (2 + p.morph * 9) * breathe;
+        const src = smooth(st.pts, Math.round(p.curvature * 8));
+        return src.map((q, i) => {
+          const a = src[Math.max(0, i - 1)]!;
+          const b = src[Math.min(src.length - 1, i + 1)]!;
+          const dx = b.x - a.x, dy = b.y - a.y;
+          const len = Math.hypot(dx, dy) || 1;
+          const w =
+            Math.sin(now * 0.0011 + i * 0.07 + st.seed) * 0.7 +
+            Math.sin(now * 0.0007 + i * 0.023 + st.seed * 2) * 0.3;
+          let x = q.x + (-dy / len) * w * amp;
+          let y = q.y + (dx / len) * w * amp;
+          if (p.cursorPull && s.mouse && !s.drawing) {
+            const md = Math.hypot(s.mouse.x - x, s.mouse.y - y);
+            const f = Math.max(0, 1 - md / 120) * 0.35;
+            x += (s.mouse.x - x) * f;
+            y += (s.mouse.y - y) * f;
+          }
+          return { x, y };
+        });
+      });
 
-      // Wires
-      ctx.lineWidth = 1;
+      // The line
+      ctx.lineWidth = 1.2;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
       ctx.setLineDash(p.dash > 0.01 ? [10 - p.dash * 7, 1 + p.dash * 11] : []);
-      for (const e of s.edges) {
-        const a = s.nodes[e.a]!;
-        const b = s.nodes[e.b]!;
-        const { cx, cy } = ctrl(a, b);
-        const g = glow((a.x + b.x) / 2, (a.y + b.y) / 2);
-        ctx.strokeStyle = g > 0.05 ? col(ac, 0.5 + g * 0.5) : col(base, 0.55);
+      for (const pts of shapes) {
+        if (pts.length < 2) continue;
+        const mid = pts[Math.floor(pts.length / 2)]!;
+        const g = glow(mid.x, mid.y);
+        ctx.strokeStyle = g > 0.05 ? col(ac, 0.5 + g * 0.5) : col(base, 0.6);
         ctx.beginPath();
-        ctx.moveTo(a.x, a.y);
-        ctx.quadraticCurveTo(cx, cy, b.x, b.y);
+        ctx.moveTo(pts[0]!.x, pts[0]!.y);
+        for (let i = 1; i < pts.length - 1; i++) {
+          const a = pts[i]!, b = pts[i + 1]!;
+          ctx.quadraticCurveTo(a.x, a.y, (a.x + b.x) / 2, (a.y + b.y) / 2);
+        }
+        const l = pts[pts.length - 1]!;
+        ctx.lineTo(l.x, l.y);
         ctx.stroke();
       }
       ctx.setLineDash([]);
 
-      // Travelling signals
-      if (p.travellingSignals && s.edges.length) {
-        if (now - lastSignal > 600) {
+      // Travelling signals run along the line.
+      const finished = s.strokes.map((st, i) => i).filter((i) => shapes[i]!.length > 4 && !(s.drawing && i === s.strokes.length - 1));
+      if (p.travellingSignals && finished.length) {
+        if (now - lastSignal > 900) {
           lastSignal = now;
-          s.signals.push({ edge: Math.floor(Math.random() * s.edges.length), t: 0, dir: 1 });
+          s.signals.push({ stroke: finished[Math.floor(Math.random() * finished.length)]!, t: 0 });
         }
-        s.signals = s.signals.filter((sg) => sg.edge < s.edges.length && sg.t <= 1);
+        s.signals = s.signals.filter((sg) => sg.t <= 1 && shapes[sg.stroke]);
         for (const sg of s.signals) {
-          sg.t += 0.025;
-          if (sg.t > 1) {
-            const end = s.edges[sg.edge]!.b;
-            const next = s.edges.findIndex((e) => e.a === end);
-            if (next >= 0) {
-              sg.edge = next;
-              sg.t = 0;
-            }
-          }
-          const e = s.edges[sg.edge];
-          if (!e || sg.t > 1) continue;
-          const a = s.nodes[e.a]!;
-          const b = s.nodes[e.b]!;
-          const { cx, cy } = ctrl(a, b);
-          const t = sg.t;
-          const x = (1 - t) ** 2 * a.x + 2 * (1 - t) * t * cx + t * t * b.x;
-          const y = (1 - t) ** 2 * a.y + 2 * (1 - t) * t * cy + t * t * b.y;
+          const pts = shapes[sg.stroke]!;
+          sg.t += 3 / pts.length / 1.2;
+          const q = pts[Math.min(pts.length - 1, Math.floor(sg.t * (pts.length - 1)))]!;
           ctx.fillStyle = col(ac, 0.95);
           ctx.beginPath();
-          ctx.arc(x, y, 2.2 * p.dotSize, 0, Math.PI * 2);
+          ctx.arc(q.x, q.y, 2.2 * p.dotSize, 0, Math.PI * 2);
           ctx.fill();
         }
       } else s.signals = [];
 
-      // Dots
-      for (const n of s.nodes) {
-        const age = Math.min(1, (now - n.born) / 250);
-        const g = glow(n.x, n.y);
-        ctx.fillStyle = g > 0.05 ? col(ac, 1) : col(base, 0.9);
-        ctx.beginPath();
-        ctx.arc(n.x, n.y, 1.5 * p.dotSize * (0.4 + age * 0.6) * (1 + g), 0, Math.PI * 2);
-        ctx.fill();
-      }
+      // Dots where the cursor paused
+      s.strokes.forEach((st, si) => {
+        const pts = shapes[si]!;
+        for (const di of st.dots) {
+          const q = pts[di];
+          if (!q) continue;
+          const g = glow(q.x, q.y);
+          ctx.fillStyle = g > 0.05 ? col(ac, 1) : col(base, 0.95);
+          ctx.beginPath();
+          ctx.arc(q.x, q.y, 2 * p.dotSize * (1 + g), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
 
-      // Ripple ring
       if (ripple && rippleR >= 0) {
         ctx.strokeStyle = col(ac, 0.35 * Math.max(0, 1 - rippleR / 600));
         ctx.beginPath();
@@ -226,11 +244,11 @@ export default function DrawCanvas(props: Props) {
         ctx.stroke();
       }
 
-      if (s.nodes.length === 0) {
+      if (s.strokes.length === 0) {
         ctx.fillStyle = col(fg, 0.5);
         ctx.font = "13px Inter, sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText("Click and drag to draw", r.width / 2, r.height / 2);
+        ctx.fillText("Draw a line — pause to drop a dot", r.width / 2, r.height / 2);
       }
       raf = requestAnimationFrame(frame);
     };

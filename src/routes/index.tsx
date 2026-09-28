@@ -360,6 +360,33 @@ function Index() {
                   );
                 })}
               </div>
+              <div className="mt-2 flex flex-col gap-2 border-t pt-3">
+                <span>Mode</span>
+                <div className="flex gap-1.5">
+                  {[
+                    { label: "Canvas", on: false },
+                    { label: "Draw", on: true },
+                  ].map((m) => {
+                    const isActive = draw === m.on;
+                    return (
+                      <button
+                        key={m.label}
+                        type="button"
+                        aria-pressed={isActive}
+                        onClick={() => setDraw(m.on)}
+                        className={`rounded-full border px-2.5 py-1 text-[11px] transition-colors ${
+                          isActive
+                            ? "border-accent/40 bg-accent/15 text-accent"
+                            : "hover:bg-secondary hover:text-foreground"
+                        }`}
+                      >
+                        {m.label}
+                      </button>
+                    );
+                  })}
+                </div>
+                {draw && <span className="text-[11px]">Draw one line; pause to drop a dot. It breathes when you let go.</span>}
+              </div>
             </div>
 
             <div className="flex flex-col gap-5 border-t pt-5">
@@ -408,7 +435,6 @@ function Index() {
             </div>
 
             <div className="flex flex-col gap-4 border-t pt-4">
-              <Toggle label="Draw" checked={draw} onChange={setDraw} />
               <Toggle label="Cursor pulls wires" checked={cursorPull} onChange={setCursorPull} />
               <Toggle label="Accent structure" checked={accentStructure} onChange={setAccentStructure} />
               <Toggle
