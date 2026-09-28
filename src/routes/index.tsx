@@ -206,18 +206,21 @@ function Index() {
   const cornersActive = cornersValue > 0.002;
   const signalsValue = signals && !cornersActive;
 
-  const resetAll = () => {
-    setTargetMorph(DEFAULTS.morph);
-    setCurvature(DEFAULTS.curvature);
-    setTrail(DEFAULTS.trail);
-    setDotSize(DEFAULTS.dotSize);
-    setColor(DEFAULTS.color);
-    setCustom(DEFAULTS.custom);
-    setCursorPull(DEFAULTS.cursorPull);
-    setAccentStructure(DEFAULTS.accent);
-    setSignals(DEFAULTS.signals);
-    setRipples(DEFAULTS.ripples);
+  const applyValues = (values: Partial<typeof DEFAULTS>) => {
+    const v = { ...DEFAULTS, ...values };
+    setTargetMorph(v.morph);
+    setCurvature(v.curvature);
+    setTrail(v.trail);
+    setDotSize(v.dotSize);
+    setColor(v.color);
+    setCustom(v.custom);
+    setCursorPull(v.cursorPull);
+    setAccentStructure(v.accent);
+    setSignals(v.signals);
+    setRipples(v.ripples);
   };
+
+  const resetAll = () => applyValues(DEFAULTS);
 
   useEffect(() => {
     if (!ripples) return;
