@@ -198,7 +198,7 @@ function Index() {
   const [accentStructure, setAccentStructure] = useState(DEFAULTS.accent);
   const [transitionSignal, setTransitionSignal] = useState(0);
   const [curvature, setCurvature] = useState(DEFAULTS.curvature);
-  const [trail, setTrail] = useState(DEFAULTS.trail);
+  const [dash, setDash] = useState(DEFAULTS.dash);
   const [dotSize, setDotSize] = useState(DEFAULTS.dotSize);
   const [color, setColor] = useState(DEFAULTS.color);
   const [custom, setCustom] = useState(DEFAULTS.custom);
@@ -210,19 +210,41 @@ function Index() {
   const cornersActive = cornersValue > 0.002;
   const signalsValue = signals && !cornersActive;
 
-  const applyValues = (values: Partial<typeof DEFAULTS>) => {
-    const v = { ...DEFAULTS, ...values };
-    setTargetMorph(v.morph);
-    setCurvature(v.curvature);
-    setTrail(v.trail);
-    setDotSize(v.dotSize);
-    setColor(v.color);
-    setCustom(v.custom);
-    setCursorPull(v.cursorPull);
-    setAccentStructure(v.accent);
-    setSignals(v.signals);
-    setRipples(v.ripples);
+  // Current settings, used to highlight whichever preset matches exactly.
+  const current: Settings = {
+    morph: targetMorph,
+    curvature,
+    dash,
+    dotSize,
+    color,
+    custom,
+    cursorPull,
+    accent: accentStructure,
+    signals,
+    ripples,
   };
+  const activePreset =
+    COMBO_PRESETS.find((p) =>
+      (Object.keys(DEFAULTS) as (keyof Settings)[]).every((k) => {
+        const a = p.values[k];
+        const b = current[k];
+        return typeof a === "number" && typeof b === "number" ? Math.abs(a - b) < 0.005 : a === b;
+      }),
+    )?.name ?? null;
+
+  const applyValues = (values: Settings) => {
+    setTargetMorph(values.morph);
+    setCurvature(values.curvature);
+    setDash(values.dash);
+    setDotSize(values.dotSize);
+    setColor(values.color);
+    setCustom(values.custom);
+    setCursorPull(values.cursorPull);
+    setAccentStructure(values.accent);
+    setSignals(values.signals);
+    setRipples(values.ripples);
+  };
+
 
   const resetAll = () => applyValues(DEFAULTS);
 
