@@ -180,11 +180,11 @@ const COMBO_PRESETS: Preset[] = [
   },
   {
     name: "Rounded corners",
-    values: { ...DEFAULTS, morph: 0.35, curvature: 0.55, dotSize: 1.1, signals: false, ripples: true, color: "#A87EEB" },
+    values: { ...DEFAULTS, morph: 0.55, curvature: 0.8, dotSize: 1.1, signals: false, ripples: true, color: "#A87EEB" },
   },
   {
     name: "Dashed wires",
-    values: { ...DEFAULTS, morph: 0.45, dash: 0.6, accent: true, signals: false, color: "#00B5B7" },
+    values: { ...DEFAULTS, morph: 0.45, dash: 0.6, accent: true, signals: true, color: "#00B5B7" },
   },
   {
     name: "Minimal",
