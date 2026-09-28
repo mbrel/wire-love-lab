@@ -254,7 +254,7 @@ function Index() {
               disabled={ripples}
               hint="Turn off ripples to round the corners."
             />
-            <Slider label="Fading trail" value={trail} min={0} max={1} onChange={setTrail} />
+            <Slider label="Tapered line" value={trail} min={0} max={1} onChange={setTrail} />
             <Slider label="Dot size" value={dotSize} min={0.5} max={2} onChange={setDotSize} />
 
             <div className="flex flex-col gap-2 text-xs text-muted-foreground">
