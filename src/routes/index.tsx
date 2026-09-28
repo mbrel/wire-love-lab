@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import ScrollMorphCanvas from "@/components/ScrollMorphCanvas";
 import { HSVColorPicker } from "@/components/HSVColorPicker";
+import { PortfolioFooter } from "@/components/PortfolioFooter";
+import { PortfolioHeader } from "@/components/PortfolioHeader";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -204,6 +206,7 @@ function Index() {
 
   return (
     <div className="min-h-screen text-foreground" style={{ background: "var(--page-gradient)" }}>
+      <PortfolioHeader />
       <div className="mx-auto max-w-6xl px-6 py-10">
         <header className="mb-6">
           <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Wire Lab · spike</p>
@@ -309,6 +312,7 @@ function Index() {
           </aside>
         </div>
       </div>
+      <PortfolioFooter />
     </div>
   );
 }
