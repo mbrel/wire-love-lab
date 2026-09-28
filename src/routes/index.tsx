@@ -163,6 +163,32 @@ const DEFAULTS = {
   ripples: false,
 };
 
+type Preset = {
+  name: string;
+  values: Partial<typeof DEFAULTS>;
+};
+
+// Curated combinations that work well together.
+const COMBO_PRESETS: Preset[] = [
+  { name: "Default", values: { ...DEFAULTS } },
+  {
+    name: "Blueprint",
+    values: { morph: 0.55, curvature: 0, trail: 0, dotSize: 1, accent: true, signals: true, ripples: false, color: DEFAULT_ACCENT },
+  },
+  {
+    name: "Soft",
+    values: { morph: 0.35, curvature: 0.55, trail: 0, dotSize: 1.1, accent: false, signals: false, ripples: true, color: "#A87EEB" },
+  },
+  {
+    name: "Comet",
+    values: { morph: 0.2, curvature: 0, trail: 0.85, dotSize: 1.4, accent: true, signals: false, ripples: false, color: "#00B5B7" },
+  },
+  {
+    name: "Minimal",
+    values: { morph: 0.1, curvature: 0, trail: 0, dotSize: 0.7, accent: false, signals: false, ripples: false, cursorPull: false, color: "#A49398" },
+  },
+];
+
 function Index() {
   const [targetMorph, setTargetMorph] = useState(DEFAULTS.morph);
   const [accentStructure, setAccentStructure] = useState(DEFAULTS.accent);
