@@ -180,7 +180,7 @@ const COMBO_PRESETS: Preset[] = [
   },
   {
     name: "Soft",
-    values: { ...DEFAULTS, morph: 0.25, curvature: 0.75, dotSize: 1, signals: false, ripples: true, color: "#A87EEB" },
+    values: { ...DEFAULTS, morph: 0.9, curvature: 0.75, dotSize: 1, signals: false, ripples: true, color: "#A87EEB" },
   },
   {
     name: "Draft",
