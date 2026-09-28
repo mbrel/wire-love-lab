@@ -647,6 +647,14 @@ const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal, cur
       const cvOn = cv > 0.002;
       ctx.lineJoin = cvOn ? 'round' : 'miter';
       ctx.lineCap = cvOn ? 'round' : 'butt';
+      // ─── Dashed wires: 0 = solid, 1 = widely spaced technical dashes ───
+      const dsh = dashRef.current;
+      const dshOn = dsh > 0.01;
+      // dash length shrinks and the gap grows as the control rises
+      const dashPattern: number[] = dshOn ? [10 - dsh * 7, 1 + dsh * 11] : [];
+      const applyDash = () => ctx.setLineDash(dashPattern);
+      const clearDash = () => ctx.setLineDash([]);
+      applyDash();
       // moveTo + straight segment
       const wire = (x1: number, y1: number, x2: number, y2: number) => {
         ctx.moveTo(x1, y1);
