@@ -1034,10 +1034,12 @@ const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal, cur
         }
       }
 
-      // ─── Draw: Node trails (thicker stroke leaving each dot, fading along the wire) ───
+      // ─── Draw: Node tapers (thick beside each dot, narrowing along the wire) ───
       const tr = trailRef.current;
       if (tr > 0.01 && activeEdges) {
-        const tw = 1.5 + tr * 2.5;
+        const startWidth = 1.2 + tr * 3.2;
+        const endWidth = 0.55;
+        const taperSteps = 10;
         const cap = ctx.lineCap;
         ctx.lineCap = 'round';
         for (const [a, b] of activeEdges) {
@@ -1045,15 +1047,19 @@ const ScrollMorphCanvas = ({ targetMorph, accentStructure, transitionSignal, cur
             const dx = X[q] - X[p], dy = Y[q] - Y[p];
             const d = Math.hypot(dx, dy);
             if (d < 1) continue;
-            const L = Math.min(d * 0.4, 8 + tr * 22);
-            const ex = X[p] + (dx / d) * L, ey = Y[p] + (dy / d) * L;
+            const L = Math.min(d * 0.45, 8 + tr * 24);
             const col = (useAccent && G[p] > 0.05) || (useAccent && p % 4 === 0) ? accent : fg;
-            const g = ctx.createLinearGradient(X[p], Y[p], ex, ey);
-            g.addColorStop(0, hsla(col, 0.25 + 0.55 * tr));
-            g.addColorStop(1, hsla(col, 0));
-            ctx.strokeStyle = g;
-            ctx.lineWidth = tw;
-            ctx.beginPath(); wire(X[p], Y[p], ex, ey); ctx.stroke();
+            ctx.strokeStyle = hsla(col, 0.28 + 0.42 * tr);
+            for (let step = 0; step < taperSteps; step++) {
+              const t0 = step / taperSteps;
+              const t1 = (step + 1) / taperSteps;
+              const sx = X[p] + (dx / d) * L * t0;
+              const sy = Y[p] + (dy / d) * L * t0;
+              const ex = X[p] + (dx / d) * L * t1;
+              const ey = Y[p] + (dy / d) * L * t1;
+              ctx.lineWidth = lerp(startWidth, endWidth, t1);
+              ctx.beginPath(); wire(sx, sy, ex, ey); ctx.stroke();
+            }
           }
         }
         ctx.lineCap = cap;
