@@ -351,7 +351,7 @@ function Index() {
                       onClick={() => applyValues(preset.values)}
                       className={`rounded-full border px-2.5 py-1 text-[11px] transition-colors ${
                         isActive
-                          ? "border-accent bg-accent text-accent-foreground"
+                          ? "border-accent/40 bg-accent/15 text-accent"
                           : "hover:bg-secondary hover:text-foreground"
                       }`}
                     >
