@@ -267,12 +267,13 @@ function Index() {
         <header className="mb-6">
           <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Wire Lab · spike</p>
           <h1 className="mt-2 font-display text-3xl font-medium tracking-tight">
-            Wire and node canvas
+            Wire canvas
           </h1>
 
           <p className="mt-2 max-w-xl text-sm text-muted-foreground">
-            Move your cursor over the canvas to tug the wires. Use the panel to try new visual language.
+            Use the panel to try new visual language.
           </p>
+
         </header>
 
         <div className="grid gap-6 md:grid-cols-[1fr_260px]">
