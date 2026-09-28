@@ -2,6 +2,7 @@ import { ArrowCounterClockwise } from "@phosphor-icons/react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import ScrollMorphCanvas from "@/components/ScrollMorphCanvas";
+import DrawCanvas from "@/components/DrawCanvas";
 import { HSVColorPicker } from "@/components/HSVColorPicker";
 import { PortfolioFooter } from "@/components/PortfolioFooter";
 import { PortfolioHeader } from "@/components/PortfolioHeader";
@@ -205,6 +206,8 @@ function Index() {
   const [cursorPull, setCursorPull] = useState(DEFAULTS.cursorPull);
   const [signals, setSignals] = useState(DEFAULTS.signals);
   const [ripples, setRipples] = useState(DEFAULTS.ripples);
+  const [draw, setDraw] = useState(false);
+  const [clearSignal, setClearSignal] = useState(0);
 
   const cornersValue = curvature;
   const cornersActive = cornersValue > 0.002;
@@ -285,16 +288,39 @@ function Index() {
               borderRadius: "1.5rem",
             }}
           >
-            <ScrollMorphCanvas
-              targetMorph={targetMorph}
-              accentStructure={accentStructure}
-              transitionSignal={transitionSignal}
-              curvature={cornersValue}
-              dash={dash}
-              dotSize={dotSize}
-              cursorPull={cursorPull}
-              travellingSignals={signalsValue}
-            />
+            {draw ? (
+              <>
+                <DrawCanvas
+                  morph={targetMorph}
+                  accentStructure={accentStructure}
+                  transitionSignal={transitionSignal}
+                  clearSignal={clearSignal}
+                  curvature={cornersValue}
+                  dash={dash}
+                  dotSize={dotSize}
+                  cursorPull={cursorPull}
+                  travellingSignals={signals}
+                />
+                <button
+                  type="button"
+                  onClick={() => setClearSignal((v) => v + 1)}
+                  className="absolute right-4 top-4 rounded-full border bg-background/80 px-3 py-1 text-xs text-muted-foreground backdrop-blur transition-colors hover:text-foreground"
+                >
+                  Clear
+                </button>
+              </>
+            ) : (
+              <ScrollMorphCanvas
+                targetMorph={targetMorph}
+                accentStructure={accentStructure}
+                transitionSignal={transitionSignal}
+                curvature={cornersValue}
+                dash={dash}
+                dotSize={dotSize}
+                cursorPull={cursorPull}
+                travellingSignals={signalsValue}
+              />
+            )}
           </div>
 
           <aside className="flex flex-col gap-5 self-start rounded-2xl border p-4">
@@ -382,13 +408,14 @@ function Index() {
             </div>
 
             <div className="flex flex-col gap-4 border-t pt-4">
+              <Toggle label="Draw" checked={draw} onChange={setDraw} />
               <Toggle label="Cursor pulls wires" checked={cursorPull} onChange={setCursorPull} />
               <Toggle label="Accent structure" checked={accentStructure} onChange={setAccentStructure} />
               <Toggle
                 label="Travelling signals"
-                checked={signalsValue}
+                checked={draw ? signals : signalsValue}
                 onChange={setSignals}
-                disabled={cornersActive}
+                disabled={!draw && cornersActive}
                 hint="Set Softness to 0 to use travelling signals."
               />
               <Toggle label="Ripples" checked={ripples} onChange={setRipples} />
