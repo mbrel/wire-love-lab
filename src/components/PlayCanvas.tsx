@@ -127,7 +127,6 @@ export default function PlayCanvas(props: Props) {
           s.path.push(s.path[0]!); // close the shape
           s.done = performance.now();
           s.dragging = false;
-          s.ripple = { x: s.dots[i]!.x, y: s.dots[i]!.y, start: s.done };
         }
       }
     };
