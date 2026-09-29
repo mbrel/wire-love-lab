@@ -79,10 +79,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Wire Lab" },
       { name: "description", content: "An interactive wire and node canvas sandbox." },
+      { name: "author", content: "Martina Pérez" },
       { property: "og:title", content: "Wire Lab" },
       { property: "og:description", content: "An interactive wire and node canvas sandbox." },
       { property: "og:type", content: "website" },
+      { property: "og:image", content: "https://wirelab.martinaperez.com/og-image.png" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: "https://wirelab.martinaperez.com/og-image.png" },
     ],
     links: [
       {

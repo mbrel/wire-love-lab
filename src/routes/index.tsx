@@ -24,7 +24,16 @@ export const Route = createFileRoute("/")({
           "Drag the cursor, morph the structure, and fire signal ripples through an animated wire and node canvas.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:image", content: "https://wirelab.martinaperez.com/og-image.png" },
+      { property: "og:url", content: "https://wirelab.martinaperez.com/" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Wire Lab" },
+      {
+        name: "twitter:description",
+        content:
+          "Drag the cursor, morph the structure, and fire signal ripples through an animated wire and node canvas.",
+      },
+      { name: "twitter:image", content: "https://wirelab.martinaperez.com/og-image.png" },
     ],
   }),
   component: Index,
