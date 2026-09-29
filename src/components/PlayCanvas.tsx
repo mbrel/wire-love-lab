@@ -257,13 +257,6 @@ export default function PlayCanvas(props: Props) {
         const g = glow(q.x, q.y);
         const b = bloom[i] ?? 0;
         const r = 3 * p.dotSize * (1 + g + b * 0.8);
-        if (b > 0.01) {
-          ctx.strokeStyle = col(ac, b * 0.5);
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.arc(q.x, q.y, r + (1 - b) * 14, 0, Math.PI * 2);
-          ctx.stroke();
-        }
         ctx.beginPath();
         ctx.arc(q.x, q.y, r, 0, Math.PI * 2);
         if (caught) {
