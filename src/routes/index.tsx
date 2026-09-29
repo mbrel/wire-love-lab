@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import ScrollMorphCanvas from "@/components/ScrollMorphCanvas";
 import DrawCanvas from "@/components/DrawCanvas";
+import PlayCanvas from "@/components/PlayCanvas";
 import { HSVColorPicker } from "@/components/HSVColorPicker";
 import { PortfolioFooter } from "@/components/PortfolioFooter";
 import { PortfolioHeader } from "@/components/PortfolioHeader";
@@ -206,7 +207,8 @@ function Index() {
   const [cursorPull, setCursorPull] = useState(DEFAULTS.cursorPull);
   const [signals, setSignals] = useState(DEFAULTS.signals);
   const [ripples, setRipples] = useState(DEFAULTS.ripples);
-  const [draw, setDraw] = useState(false);
+  const [mode, setMode] = useState<"canvas" | "draw" | "play">("canvas");
+  const draw = mode === "draw";
   const [clearSignal, setClearSignal] = useState(0);
 
   const cornersValue = curvature;
@@ -288,7 +290,27 @@ function Index() {
               borderRadius: "1.5rem",
             }}
           >
-            {draw ? (
+            {mode === "play" ? (
+              <>
+                <PlayCanvas
+                  morph={targetMorph}
+                  accentStructure={accentStructure}
+                  transitionSignal={transitionSignal}
+                  resetSignal={clearSignal}
+                  curvature={cornersValue}
+                  dash={dash}
+                  dotSize={dotSize}
+                  cursorPull={cursorPull}
+                />
+                <button
+                  type="button"
+                  onClick={() => setClearSignal((v) => v + 1)}
+                  className="absolute right-4 top-4 rounded-full border bg-background/80 px-3 py-1 text-xs text-muted-foreground backdrop-blur transition-colors hover:text-foreground"
+                >
+                  New shape
+                </button>
+              </>
+            ) : draw ? (
               <>
                 <DrawCanvas
                   morph={targetMorph}
@@ -364,16 +386,17 @@ function Index() {
                 <span>Mode</span>
                 <div className="flex gap-1.5">
                   {[
-                    { label: "Canvas", on: false },
-                    { label: "Draw", on: true },
+                    { label: "Canvas", on: "canvas" as const },
+                    { label: "Draw", on: "draw" as const },
+                    { label: "Play", on: "play" as const },
                   ].map((m) => {
-                    const isActive = draw === m.on;
+                    const isActive = mode === m.on;
                     return (
                       <button
                         key={m.label}
                         type="button"
                         aria-pressed={isActive}
-                        onClick={() => setDraw(m.on)}
+                        onClick={() => setMode(m.on)}
                         className={`rounded-full border px-2.5 py-1 text-[11px] transition-colors ${
                           isActive
                             ? "border-accent/40 bg-accent/15 text-accent"
@@ -386,6 +409,7 @@ function Index() {
                   })}
                 </div>
                 {draw && <span className="text-[11px]">Draw one line; pause to drop a dot. It breathes when you let go.</span>}
+                {mode === "play" && <span className="text-[11px]">Drag from a dot and pass over every other dot to close the shape.</span>}
               </div>
             </div>
 
@@ -441,8 +465,8 @@ function Index() {
                 label="Travelling signals"
                 checked={draw ? signals : signalsValue}
                 onChange={setSignals}
-                disabled={!draw && cornersActive}
-                hint="Set Softness to 0 to use travelling signals."
+                disabled={mode === "play" || (!draw && cornersActive)}
+                hint={mode === "play" ? "Not used in Play." : "Set Softness to 0 to use travelling signals."}
               />
               <Toggle label="Ripples" checked={ripples} onChange={setRipples} />
             </div>
