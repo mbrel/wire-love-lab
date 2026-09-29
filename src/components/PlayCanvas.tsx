@@ -38,14 +38,22 @@ export default function PlayCanvas(props: Props) {
   const newShape = () => {
     const s = state.current;
     const m = propsRef.current.morph;
-    const n = 5 + Math.round(m * 7) + Math.floor(Math.random() * 2);
+    // Complexity grows with Morph: more dots and more intricate silhouettes.
+    const n = 6 + Math.round(m * 12) + Math.floor(Math.random() * 2);
     const cx = s.w / 2, cy = s.h / 2;
-    const R = Math.min(s.w, s.h) * 0.34;
+    const R = Math.min(s.w, s.h) * 0.36;
     const rot = Math.random() * Math.PI * 2;
+    const kinds = m < 0.3 ? ["ring", "star"] : ["ring", "star", "rose", "rose"];
+    const kind = kinds[Math.floor(Math.random() * kinds.length)]!;
+    const lobes = 2 + Math.floor(Math.random() * 3);
     const order = Array.from({ length: n }, (_, i) => i).sort(() => Math.random() - 0.5);
     s.dots = order.map((i) => {
-      const a = rot + (i / n) * Math.PI * 2;
-      const r = R * (0.55 + Math.random() * 0.45);
+      const t = (i / n) * Math.PI * 2;
+      const a = rot + t;
+      let r: number;
+      if (kind === "star") r = R * (i % 2 ? 0.5 : 1) * (0.9 + Math.random() * 0.1);
+      else if (kind === "rose") r = R * (0.35 + 0.65 * Math.abs(Math.cos((lobes * t) / 2)));
+      else r = R * (0.6 + Math.random() * 0.4);
       return { x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r, seed: Math.random() * 100 };
     });
     s.path = [];
@@ -197,11 +205,65 @@ export default function PlayCanvas(props: Props) {
       }
       ctx.setLineDash([]);
 
+      // Completion payoff: surge pulses race both ways, lattice reveals, nodes bloom.
+      const SURGE = 1600;
+      const n = s.dots.length;
+      const t = s.done ? (now - s.done) / SURGE : -1;
+      const bloom = new Array(n).fill(0);
+      if (s.done && s.path.length > n) {
+        const ring = s.path.slice(0, n).map((i) => pts[i]!);
+        // Lattice chords
+        const la = Math.min(1, Math.max(0, (t - 0.5) / 1)) * 0.22;
+        if (la > 0) {
+          ctx.strokeStyle = col(ac, la);
+          ctx.lineWidth = 0.8;
+          ctx.beginPath();
+          const skips = n >= 8 ? [2, Math.floor(n / 2)] : [Math.floor(n / 2)];
+          for (let k = 0; k < n; k++)
+            for (const sk of skips) {
+              const b = ring[(k + sk) % n]!;
+              ctx.moveTo(ring[k]!.x, ring[k]!.y);
+              ctx.lineTo(b.x, b.y);
+            }
+          ctx.stroke();
+        }
+        const at = (f: number) => {
+          const u = (((f % 1) + 1) % 1) * n;
+          const k = Math.floor(u), a = ring[k % n]!, b = ring[(k + 1) % n]!, q = u - k;
+          return { x: a.x + (b.x - a.x) * q, y: a.y + (b.y - a.y) * q };
+        };
+        if (t >= 0 && t < 1) {
+          for (const dir of [1, -1]) {
+            for (let j = 0; j < 8; j++) {
+              const f = dir > 0 ? t - j * 0.012 : 1 - t + j * 0.012;
+              const q = at(f);
+              ctx.fillStyle = col(ac, (1 - j / 8) * 0.9);
+              ctx.beginPath();
+              ctx.arc(q.x, q.y, (3.2 - j * 0.3) * p.dotSize, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+        s.path.slice(0, n).forEach((di, k) => {
+          const f = k / n;
+          const hits = [s.done + f * SURGE, s.done + (1 - f) * SURGE];
+          bloom[di] = Math.max(...hits.map((h) => (now >= h ? Math.max(0, 1 - (now - h) / 600) : 0)));
+        });
+      }
+
       // Dots: hollow until caught, filled once connected
       pts.forEach((q, i) => {
         const caught = s.path.includes(i);
         const g = glow(q.x, q.y);
-        const r = 3 * p.dotSize * (1 + g);
+        const b = bloom[i] ?? 0;
+        const r = 3 * p.dotSize * (1 + g + b * 0.8);
+        if (b > 0.01) {
+          ctx.strokeStyle = col(ac, b * 0.5);
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(q.x, q.y, r + (1 - b) * 14, 0, Math.PI * 2);
+          ctx.stroke();
+        }
         ctx.beginPath();
         ctx.arc(q.x, q.y, r, 0, Math.PI * 2);
         if (caught) {
@@ -228,7 +290,7 @@ export default function PlayCanvas(props: Props) {
       ctx.textAlign = "center";
       const caught = Math.min(s.path.length, s.dots.length);
       const msg = s.done
-        ? "Shape complete"
+        ? "Circuit closed · try New shape"
         : s.path.length
           ? `${caught} / ${s.dots.length} dots connected`
           : "Drag from a dot and connect them all";
