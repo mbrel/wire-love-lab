@@ -11,13 +11,13 @@ import { PortfolioHeader } from "@/components/PortfolioHeader";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Wire Lab — an interactive wire & node canvas" },
+      { title: "Wire Lab" },
       {
         name: "description",
         content:
           "Wire Lab is a sandbox for the wire and node canvas: drag the cursor, morph the structure, and fire signal ripples.",
       },
-      { property: "og:title", content: "Wire Lab — an interactive wire & node canvas" },
+      { property: "og:title", content: "Wire Lab" },
       {
         property: "og:description",
         content:
@@ -272,7 +272,7 @@ function Index() {
         <header className="mb-6">
           <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Wire Lab · spike</p>
           <h1 className="mt-2 font-display text-3xl font-medium tracking-tight">
-            Wire canvas
+            Wire Lab
           </h1>
 
           <p className="mt-2 max-w-xl text-sm text-muted-foreground">
