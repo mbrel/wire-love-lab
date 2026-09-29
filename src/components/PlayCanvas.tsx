@@ -290,7 +290,7 @@ export default function PlayCanvas(props: Props) {
       ctx.textAlign = "center";
       const caught = Math.min(s.path.length, s.dots.length);
       const msg = s.done
-        ? "Shape complete"
+        ? "Circuit closed · try New shape"
         : s.path.length
           ? `${caught} / ${s.dots.length} dots connected`
           : "Drag from a dot and connect them all";
