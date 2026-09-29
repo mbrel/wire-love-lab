@@ -1,12 +1,28 @@
 import { ArrowCounterClockwise } from "@phosphor-icons/react";
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import posthog from "posthog-js";
+import { useEffect, useRef, useState } from "react";
 import ScrollMorphCanvas from "@/components/ScrollMorphCanvas";
 import DrawCanvas from "@/components/DrawCanvas";
 import PlayCanvas from "@/components/PlayCanvas";
 import { HSVColorPicker } from "@/components/HSVColorPicker";
 import { PortfolioFooter } from "@/components/PortfolioFooter";
 import { PortfolioHeader } from "@/components/PortfolioHeader";
+
+/**
+ * Slider drags fire onChange on every pixel of movement — capturing each one
+ * would flood PostHog with noise. This throttles a named control to at most
+ * one capture per window, always sending the last value once the window
+ * closes, so usage is still visible without one event per pixel.
+ */
+function useThrottledCapture(windowMs = 400) {
+  const timers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+  return (event: string, properties: Record<string, unknown>) => {
+    const key = event + JSON.stringify(Object.keys(properties));
+    clearTimeout(timers.current[key]);
+    timers.current[key] = setTimeout(() => posthog.capture(event, properties), windowMs);
+  };
+}
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -219,6 +235,7 @@ function Index() {
   const [mode, setMode] = useState<"canvas" | "draw" | "play">("canvas");
   const draw = mode === "draw";
   const [clearSignal, setClearSignal] = useState(0);
+  const captureThrottled = useThrottledCapture();
 
   const cornersValue = curvature;
   const cornersActive = cornersValue > 0.002;
@@ -260,7 +277,20 @@ function Index() {
   };
 
 
-  const resetAll = () => applyValues(DEFAULTS);
+  const resetAll = () => {
+    applyValues(DEFAULTS);
+    posthog.capture("wire_lab_reset");
+  };
+
+  const selectPreset = (preset: Preset) => {
+    applyValues(preset.values);
+    posthog.capture("wire_lab_preset_selected", { preset: preset.name });
+  };
+
+  const selectMode = (next: "canvas" | "draw" | "play") => {
+    setMode(next);
+    posthog.capture("wire_lab_mode_selected", { mode: next });
+  };
 
   useEffect(() => {
     if (!ripples) return;
@@ -313,7 +343,10 @@ function Index() {
                 />
                 <button
                   type="button"
-                  onClick={() => setClearSignal((v) => v + 1)}
+                  onClick={() => {
+                    setClearSignal((v) => v + 1);
+                    posthog.capture("wire_lab_new_shape_clicked");
+                  }}
                   className="absolute right-4 top-4 rounded-full border bg-background/80 px-3 py-1 text-xs text-muted-foreground backdrop-blur transition-colors hover:text-foreground"
                 >
                   New shape
@@ -334,7 +367,10 @@ function Index() {
                 />
                 <button
                   type="button"
-                  onClick={() => setClearSignal((v) => v + 1)}
+                  onClick={() => {
+                    setClearSignal((v) => v + 1);
+                    posthog.capture("wire_lab_clear_clicked");
+                  }}
                   className="absolute right-4 top-4 rounded-full border bg-background/80 px-3 py-1 text-xs text-muted-foreground backdrop-blur transition-colors hover:text-foreground"
                 >
                   Clear
@@ -379,7 +415,7 @@ function Index() {
                       key={preset.name}
                       type="button"
                       aria-pressed={isActive}
-                      onClick={() => applyValues(preset.values)}
+                      onClick={() => selectPreset(preset)}
                       className={`rounded-full border px-2.5 py-1 text-[11px] transition-colors ${
                         isActive
                           ? "border-accent/40 bg-accent/15 text-accent"
@@ -405,7 +441,7 @@ function Index() {
                         key={m.label}
                         type="button"
                         aria-pressed={isActive}
-                        onClick={() => setMode(m.on)}
+                        onClick={() => selectMode(m.on)}
                         className={`rounded-full border px-2.5 py-1 text-[11px] transition-colors ${
                           isActive
                             ? "border-accent/40 bg-accent/15 text-accent"
@@ -423,10 +459,46 @@ function Index() {
             </div>
 
             <div className="flex flex-col gap-5 border-t pt-5">
-              <Slider label="Morph" value={targetMorph} min={0} max={1} onChange={setTargetMorph} />
-              <Slider label="Softness" value={cornersValue} min={0} max={1} onChange={setCurvature} />
-              <Slider label="Dashed wires" value={dash} min={0} max={1} onChange={setDash} />
-              <Slider label="Dot size" value={dotSize} min={0.5} max={2} onChange={setDotSize} />
+              <Slider
+                label="Morph"
+                value={targetMorph}
+                min={0}
+                max={1}
+                onChange={(v) => {
+                  setTargetMorph(v);
+                  captureThrottled("wire_lab_slider_changed", { control: "morph", value: v });
+                }}
+              />
+              <Slider
+                label="Softness"
+                value={cornersValue}
+                min={0}
+                max={1}
+                onChange={(v) => {
+                  setCurvature(v);
+                  captureThrottled("wire_lab_slider_changed", { control: "softness", value: v });
+                }}
+              />
+              <Slider
+                label="Dashed wires"
+                value={dash}
+                min={0}
+                max={1}
+                onChange={(v) => {
+                  setDash(v);
+                  captureThrottled("wire_lab_slider_changed", { control: "dashed_wires", value: v });
+                }}
+              />
+              <Slider
+                label="Dot size"
+                value={dotSize}
+                min={0.5}
+                max={2}
+                onChange={(v) => {
+                  setDotSize(v);
+                  captureThrottled("wire_lab_slider_changed", { control: "dot_size", value: v });
+                }}
+              />
             </div>
 
 
@@ -442,6 +514,7 @@ function Index() {
                     onClick={() => {
                       setColor(p.hex);
                       setCustom(false);
+                      posthog.capture("wire_lab_color_selected", { color: p.name });
                     }}
                     className={`aspect-square rounded-lg transition-all ${
                       !custom && color === p.hex ? "ring-2 ring-foreground ring-offset-2" : "hover:scale-105"
@@ -453,7 +526,10 @@ function Index() {
                   type="button"
                   title="Custom"
                   aria-label="Custom colour"
-                  onClick={() => setCustom(true)}
+                  onClick={() => {
+                    setCustom(true);
+                    posthog.capture("wire_lab_color_selected", { color: "custom" });
+                  }}
                   className={`aspect-square rounded-lg transition-all ${
                     custom ? "ring-2 ring-foreground ring-offset-2" : "hover:scale-105"
                   }`}
@@ -464,20 +540,52 @@ function Index() {
                   }}
                 />
               </div>
-              {custom && <HSVColorPicker value={color} onChange={setColor} />}
+              {custom && (
+                <HSVColorPicker
+                  value={color}
+                  onChange={(v) => {
+                    setColor(v);
+                    captureThrottled("wire_lab_color_custom_adjusted", { value: v });
+                  }}
+                />
+              )}
             </div>
 
             <div className="flex flex-col gap-4 border-t pt-4">
-              <Toggle label="Cursor pulls wires" checked={cursorPull} onChange={setCursorPull} />
-              <Toggle label="Accent structure" checked={accentStructure} onChange={setAccentStructure} />
+              <Toggle
+                label="Cursor pulls wires"
+                checked={cursorPull}
+                onChange={(v) => {
+                  setCursorPull(v);
+                  posthog.capture("wire_lab_toggle_changed", { control: "cursor_pull", value: v });
+                }}
+              />
+              <Toggle
+                label="Accent structure"
+                checked={accentStructure}
+                onChange={(v) => {
+                  setAccentStructure(v);
+                  posthog.capture("wire_lab_toggle_changed", { control: "accent_structure", value: v });
+                }}
+              />
               <Toggle
                 label="Travelling signals"
                 checked={draw ? signals : signalsValue}
-                onChange={setSignals}
+                onChange={(v) => {
+                  setSignals(v);
+                  posthog.capture("wire_lab_toggle_changed", { control: "travelling_signals", value: v });
+                }}
                 disabled={mode === "play" || (!draw && cornersActive)}
                 hint={mode === "play" ? "Not used in Play." : "Set Softness to 0 to use travelling signals."}
               />
-              <Toggle label="Ripples" checked={ripples} onChange={setRipples} />
+              <Toggle
+                label="Ripples"
+                checked={ripples}
+                onChange={(v) => {
+                  setRipples(v);
+                  posthog.capture("wire_lab_toggle_changed", { control: "ripples", value: v });
+                }}
+              />
             </div>
           </aside>
         </div>
