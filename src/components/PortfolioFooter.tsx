@@ -1,4 +1,5 @@
 import { LinkedinLogo } from "@phosphor-icons/react";
+import posthog from "posthog-js";
 
 export function PortfolioFooter() {
   return (
@@ -8,6 +9,7 @@ export function PortfolioFooter() {
           An experiment by{" "}
           <a
             href="https://martinaperez.com/me"
+            onClick={() => posthog.capture("attribution_clicked")}
             className="font-semibold text-foreground/80 underline decoration-current/30 underline-offset-2 transition-colors hover:text-foreground"
           >
             Martina Pérez
