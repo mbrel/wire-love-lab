@@ -309,7 +309,7 @@ function Index() {
       <PortfolioHeader />
       <div className="mx-auto max-w-6xl px-6 py-10">
         <header className="mb-6">
-          <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Wire Lab · spike</p>
+          <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">A design exploration for martinaperez.com</p>
           <h1 className="mt-2 font-display text-3xl font-medium tracking-tight">
             Wire Lab
           </h1>
