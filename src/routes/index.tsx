@@ -315,7 +315,7 @@ function Index() {
           </h1>
 
           <p className="mt-2 max-w-xl text-sm text-muted-foreground">
-            Use the panel to try new visual language.
+            Drag anywhere on the canvas — or try a preset →
           </p>
 
         </header>
