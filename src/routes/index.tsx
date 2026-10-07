@@ -220,6 +220,28 @@ const COMBO_PRESETS: Preset[] = [
 ];
 
 
+/** Seconds each preset stays on screen during the idle tour. */
+const TOUR_STEP_MS = 5500;
+const TWEEN_MS = 1100;
+
+function mixHex(a: string, b: string, t: number) {
+  const pa = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));
+  const pb = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16));
+  return (
+    "#" +
+    pa
+      .map((v, i) =>
+        Math.round(v + ((pb[i] ?? v) - v) * t)
+          .toString(16)
+          .padStart(2, "0"),
+      )
+      .join("")
+  );
+}
+
+/** The preset the idle tour is on (index always in range). */
+const tourPresetAt = (i: number) => COMBO_PRESETS[i % COMBO_PRESETS.length]!;
+
 function Index() {
   const [targetMorph, setTargetMorph] = useState(DEFAULTS.morph);
   const [accentStructure, setAccentStructure] = useState(DEFAULTS.accent);
@@ -236,6 +258,19 @@ function Index() {
   const draw = mode === "draw";
   const [clearSignal, setClearSignal] = useState(0);
   const captureThrottled = useThrottledCapture();
+
+  // ── Idle preset tour ──
+  // Until the visitor does anything, the canvas walks through the presets
+  // so the range is visible without hunting for it. The first gesture on the
+  // canvas or the panel stops it on whatever is on screen.
+  const reducedMotion =
+    typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const [touring, setTouring] = useState(!reducedMotion);
+  const [tourIndex, setTourIndex] = useState(0);
+  const tourStart = useRef(typeof performance !== "undefined" ? performance.now() : 0);
+  const tweenFrame = useRef<number | null>(null);
+  const tweenTarget = useRef<Settings | null>(null);
+  const canvasInteracted = useRef(false);
 
   const cornersValue = curvature;
   const cornersActive = cornersValue > 0.002;
@@ -276,6 +311,78 @@ function Index() {
     setRipples(values.ripples);
   };
 
+
+  /** Apply a preset with eased colour, dash and dot size (morph and
+      curvature already ease inside the canvas). */
+  const animateTo = (values: Settings) => {
+    if (tweenFrame.current) cancelAnimationFrame(tweenFrame.current);
+    tweenTarget.current = values;
+    const from = { color, dash, dotSize };
+    setTargetMorph(values.morph);
+    setCurvature(values.curvature);
+    setCustom(values.custom);
+    setCursorPull(values.cursorPull);
+    setAccentStructure(values.accent);
+    setSignals(values.signals);
+    setRipples(values.ripples);
+    const t0 = performance.now();
+    const step = (now: number) => {
+      const k = Math.min(1, (now - t0) / TWEEN_MS);
+      const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      setColor(mixHex(from.color, values.color, e));
+      setDash(from.dash + (values.dash - from.dash) * e);
+      setDotSize(from.dotSize + (values.dotSize - from.dotSize) * e);
+      if (k < 1) tweenFrame.current = requestAnimationFrame(step);
+      else {
+        tweenFrame.current = null;
+        setColor(values.color);
+      }
+    };
+    tweenFrame.current = requestAnimationFrame(step);
+  };
+
+  useEffect(() => {
+    if (!touring) return;
+    const id = window.setInterval(() => {
+      setTourIndex((i) => {
+        const next = (i + 1) % COMBO_PRESETS.length;
+        animateTo(tourPresetAt(next).values);
+        return next;
+      });
+    }, TOUR_STEP_MS);
+    return () => window.clearInterval(id);
+    // animateTo reads the latest state through its own closure on each tick
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [touring]);
+
+  /** Stop the tour on the first gesture, settling on the preset on screen. */
+  const stopTour = (trigger: "canvas" | "controls") => {
+    if (!touring) return;
+    setTouring(false);
+    if (tweenFrame.current) {
+      cancelAnimationFrame(tweenFrame.current);
+      tweenFrame.current = null;
+      if (tweenTarget.current) applyValues(tweenTarget.current);
+    }
+    posthog.capture("wire_lab_tour_stopped", {
+      preset: tourPresetAt(tourIndex).name,
+      trigger,
+      seconds: Math.round((performance.now() - tourStart.current) / 1000),
+    });
+  };
+
+  /** First real gesture on the canvas, once per visit: the engagement signal. */
+  const onCanvasGesture = () => {
+    stopTour("canvas");
+    if (canvasInteracted.current) return;
+    canvasInteracted.current = true;
+    posthog.capture("wire_lab_canvas_interacted", {
+      mode,
+      preset: touring ? tourPresetAt(tourIndex).name : activePreset,
+      during_tour: touring,
+      seconds: Math.round((performance.now() - tourStart.current) / 1000),
+    });
+  };
 
   const resetAll = () => {
     applyValues(DEFAULTS);
@@ -322,6 +429,8 @@ function Index() {
 
         <div className="grid gap-6 md:grid-cols-[1fr_260px]">
           <div
+            onPointerMove={onCanvasGesture}
+            onPointerDown={onCanvasGesture}
             className="relative aspect-square w-full overflow-hidden md:aspect-auto md:h-[calc(100vh-11rem)]"
             style={{
               background:
@@ -329,6 +438,14 @@ function Index() {
               borderRadius: "1.5rem",
             }}
           >
+            {touring && mode === "canvas" && (
+              <div
+                className="pointer-events-none absolute left-4 top-4 z-10 rounded-full border bg-background/80 px-3 py-1.5 text-[11px] text-muted-foreground backdrop-blur"
+                aria-live="polite"
+              >
+                {tourPresetAt(tourIndex).name} · move to take over
+              </div>
+            )}
             {mode === "play" ? (
               <>
                 <PlayCanvas
@@ -390,7 +507,11 @@ function Index() {
             )}
           </div>
 
-          <aside className="flex flex-col gap-5 self-start rounded-2xl border p-4">
+          <aside
+            onPointerDownCapture={() => stopTour("controls")}
+            onKeyDownCapture={() => stopTour("controls")}
+            className="flex flex-col gap-5 self-start rounded-2xl border p-4"
+          >
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-medium">Controls</h2>
               <button
@@ -409,7 +530,9 @@ function Index() {
               <span>Presets</span>
               <div className="flex flex-wrap gap-1.5">
                 {COMBO_PRESETS.map((preset) => {
-                  const isActive = activePreset === preset.name;
+                  const isActive = touring
+                    ? tourPresetAt(tourIndex).name === preset.name
+                    : activePreset === preset.name;
                   return (
                     <button
                       key={preset.name}
