@@ -271,6 +271,9 @@ function Index() {
   const tweenFrame = useRef<number | null>(null);
   const tweenTarget = useRef<Settings | null>(null);
   const canvasInteracted = useRef(false);
+  // Drives the on-canvas invitation, which stays until the first canvas gesture.
+  const [canvasTouched, setCanvasTouched] = useState(false);
+  const isTouch = typeof window !== "undefined" && window.matchMedia("(hover: none)").matches;
 
   const cornersValue = curvature;
   const cornersActive = cornersValue > 0.002;
@@ -376,6 +379,7 @@ function Index() {
     stopTour("canvas");
     if (canvasInteracted.current) return;
     canvasInteracted.current = true;
+    setCanvasTouched(true);
     posthog.capture("wire_lab_canvas_interacted", {
       mode,
       preset: touring ? tourPresetAt(tourIndex).name : activePreset,
@@ -422,7 +426,7 @@ function Index() {
           </h1>
 
           <p className="mt-2 max-w-xl text-sm text-muted-foreground">
-            Drag anywhere on the canvas — or try a preset →
+            An interactive experiment exploring generative lines, motion and systems.
           </p>
 
         </header>
@@ -438,12 +442,16 @@ function Index() {
               borderRadius: "1.5rem",
             }}
           >
-            {touring && mode === "canvas" && (
+            {!canvasTouched && mode === "canvas" && (
               <div
                 className="pointer-events-none absolute left-4 top-4 z-10 rounded-full border bg-background/80 px-3 py-1.5 text-[11px] text-muted-foreground backdrop-blur"
                 aria-live="polite"
               >
-                {tourPresetAt(tourIndex).name} · move to take over
+                {touring
+                  ? `${tourPresetAt(tourIndex).name} · ${isTouch ? "touch" : "move"} to take over`
+                  : isTouch
+                    ? "Touch the canvas to play"
+                    : "Move over the canvas to play"}
               </div>
             )}
             {mode === "play" ? (
