@@ -27,27 +27,27 @@ function useThrottledCapture(windowMs = 400) {
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Wire Lab" },
+      { title: "Wire Lab · Interactive generative lines experiment" },
       {
         name: "description",
         content:
-          "Wire Lab is a sandbox for the wire and node canvas: drag the cursor, morph the structure, and fire signal ripples.",
+          "An interactive experiment exploring generative lines, motion and systems. Drag, draw and send signals through a living network of wires and nodes.",
       },
-      { property: "og:title", content: "Wire Lab" },
+      { property: "og:title", content: "Wire Lab · Interactive generative lines experiment" },
       {
         property: "og:description",
         content:
-          "Drag the cursor, morph the structure, and fire signal ripples through an animated wire and node canvas.",
+          "An interactive experiment exploring generative lines, motion and systems. Drag, draw and send signals through a living network of wires and nodes.",
       },
       { property: "og:type", content: "website" },
       { property: "og:image", content: "https://wirelab.martinaperez.com/og-image.png" },
       { property: "og:url", content: "https://wirelab.martinaperez.com/" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Wire Lab" },
+      { name: "twitter:title", content: "Wire Lab · Interactive generative lines experiment" },
       {
         name: "twitter:description",
         content:
-          "Drag the cursor, morph the structure, and fire signal ripples through an animated wire and node canvas.",
+          "An interactive experiment exploring generative lines, motion and systems. Drag, draw and send signals through a living network of wires and nodes.",
       },
       { name: "twitter:image", content: "https://wirelab.martinaperez.com/og-image.png" },
     ],
