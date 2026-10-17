@@ -427,12 +427,12 @@ function Index() {
           starts right below a short title block and fits the screen. */}
       <div className="mx-auto max-w-6xl px-6 pt-2 pb-10">
         <header className="mb-5">
-          <p className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground">Design exploration</p>
-          <h1 className="mt-1 font-display text-2xl font-medium tracking-tight">
+          <p className="text-xs uppercase tracking-widest text-muted-foreground">Design exploration</p>
+          <h1 className="mt-1 font-display text-2xl font-medium leading-snug">
             Wire Lab
           </h1>
 
-          <p className="mt-1.5 max-w-3xl text-sm text-muted-foreground">
+          <p className="mt-1.5 max-w-4xl text-[15px] leading-[1.6] text-muted-foreground">
             An interactive experiment exploring generative lines, motion and systems.
           </p>
 
