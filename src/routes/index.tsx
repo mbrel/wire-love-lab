@@ -7,6 +7,7 @@ import DrawCanvas from "@/components/DrawCanvas";
 import PlayCanvas from "@/components/PlayCanvas";
 import { HSVColorPicker } from "@/components/HSVColorPicker";
 import { PortfolioFooter } from "@/components/PortfolioFooter";
+import { DesignNote } from "@/components/DesignNote";
 import { PortfolioHeader } from "@/components/PortfolioHeader";
 
 /**
@@ -99,7 +100,9 @@ function Slider({
   const progress = ((value - min) / (max - min)) * 100;
 
   return (
-    <label className={`flex flex-col gap-2 text-xs text-muted-foreground ${disabled ? "opacity-50" : ""}`}>
+    <label
+      className={`flex flex-col gap-2 text-xs text-muted-foreground ${disabled ? "opacity-50" : ""}`}
+    >
       <span className="flex justify-between">
         <span>{label}</span>
         <span className="tabular-nums">{value.toFixed(2)}</span>
@@ -207,7 +210,15 @@ const COMBO_PRESETS: Preset[] = [
   },
   {
     name: "Soft",
-    values: { ...DEFAULTS, morph: 0.9, curvature: 0.75, dotSize: 1, signals: false, ripples: true, color: "#A87EEB" },
+    values: {
+      ...DEFAULTS,
+      morph: 0.9,
+      curvature: 0.75,
+      dotSize: 1,
+      signals: false,
+      ripples: true,
+      color: "#A87EEB",
+    },
   },
   {
     name: "Draft",
@@ -215,10 +226,16 @@ const COMBO_PRESETS: Preset[] = [
   },
   {
     name: "Minimal",
-    values: { ...DEFAULTS, morph: 0.1, dotSize: 0.7, cursorPull: false, signals: false, color: "#A49398" },
+    values: {
+      ...DEFAULTS,
+      morph: 0.1,
+      dotSize: 0.7,
+      cursorPull: false,
+      signals: false,
+      color: "#A49398",
+    },
   },
 ];
-
 
 /** Seconds each preset stays on screen during the idle tour. */
 const TOUR_STEP_MS = 5500;
@@ -318,7 +335,6 @@ function Index() {
     setSignals(values.signals);
     setRipples(values.ripples);
   };
-
 
   /** Apply a preset with eased colour, dash and dot size (morph and
       curvature already ease inside the canvas). */
@@ -427,15 +443,14 @@ function Index() {
           starts right below a short title block and fits the screen. */}
       <div className="mx-auto max-w-6xl px-6 pt-2 pb-10">
         <header className="mb-5">
-          <p className="text-xs uppercase tracking-widest text-muted-foreground">Design exploration</p>
-          <h1 className="mt-1 font-display text-2xl font-medium leading-snug">
-            Wire Lab
-          </h1>
+          <p className="text-xs uppercase tracking-widest text-muted-foreground">
+            Design exploration
+          </p>
+          <h1 className="mt-1 font-display text-2xl font-medium leading-snug">Wire Lab</h1>
 
           <p className="mt-1.5 max-w-4xl text-[15px] leading-[1.6] text-muted-foreground">
             An interactive experiment exploring generative lines, motion and systems.
           </p>
-
         </header>
 
         <div className="grid gap-6 md:grid-cols-[1fr_260px]">
@@ -538,7 +553,6 @@ function Index() {
               >
                 <ArrowCounterClockwise size={16} />
               </button>
-
             </div>
 
             <div className="flex flex-col gap-2 text-xs text-muted-foreground">
@@ -591,8 +605,16 @@ function Index() {
                     );
                   })}
                 </div>
-                {draw && <span className="text-[11px]">Draw one line; pause to drop a dot. It breathes when you let go.</span>}
-                {mode === "play" && <span className="text-[11px]">Drag from a dot and pass over every other dot to close the shape.</span>}
+                {draw && (
+                  <span className="text-[11px]">
+                    Draw one line; pause to drop a dot. It breathes when you let go.
+                  </span>
+                )}
+                {mode === "play" && (
+                  <span className="text-[11px]">
+                    Drag from a dot and pass over every other dot to close the shape.
+                  </span>
+                )}
               </div>
             </div>
 
@@ -624,7 +646,10 @@ function Index() {
                 max={1}
                 onChange={(v) => {
                   setDash(v);
-                  captureThrottled("wire_lab_slider_changed", { control: "dashed_wires", value: v });
+                  captureThrottled("wire_lab_slider_changed", {
+                    control: "dashed_wires",
+                    value: v,
+                  });
                 }}
               />
               <Slider
@@ -638,7 +663,6 @@ function Index() {
                 }}
               />
             </div>
-
 
             <div className="flex flex-col gap-2 text-xs text-muted-foreground">
               <span>Colour</span>
@@ -655,7 +679,9 @@ function Index() {
                       posthog.capture("wire_lab_color_selected", { color: p.name });
                     }}
                     className={`aspect-square rounded-lg transition-all ${
-                      !custom && color === p.hex ? "ring-2 ring-foreground ring-offset-2" : "hover:scale-105"
+                      !custom && color === p.hex
+                        ? "ring-2 ring-foreground ring-offset-2"
+                        : "hover:scale-105"
                     }`}
                     style={{ backgroundColor: p.hex }}
                   />
@@ -703,7 +729,10 @@ function Index() {
                 checked={accentStructure}
                 onChange={(v) => {
                   setAccentStructure(v);
-                  posthog.capture("wire_lab_toggle_changed", { control: "accent_structure", value: v });
+                  posthog.capture("wire_lab_toggle_changed", {
+                    control: "accent_structure",
+                    value: v,
+                  });
                 }}
               />
               <Toggle
@@ -711,10 +740,17 @@ function Index() {
                 checked={draw ? signals : signalsValue}
                 onChange={(v) => {
                   setSignals(v);
-                  posthog.capture("wire_lab_toggle_changed", { control: "travelling_signals", value: v });
+                  posthog.capture("wire_lab_toggle_changed", {
+                    control: "travelling_signals",
+                    value: v,
+                  });
                 }}
                 disabled={mode === "play" || (!draw && cornersActive)}
-                hint={mode === "play" ? "Not used in Play." : "Set Softness to 0 to use travelling signals."}
+                hint={
+                  mode === "play"
+                    ? "Not used in Play."
+                    : "Set Softness to 0 to use travelling signals."
+                }
               />
               <Toggle
                 label="Ripples"
@@ -727,6 +763,15 @@ function Index() {
             </div>
           </aside>
         </div>
+
+        <DesignNote accent="var(--accent)">
+          <p>
+            Wire Lab grew out of my portfolio's hero, where lines travel between points to show a
+            system organising itself. Here I opened up its rules, how much the wires bend, how
+            signals travel and how the dots react to your cursor, to see how little it takes to
+            change what a system feels like.
+          </p>
+        </DesignNote>
       </div>
       <PortfolioFooter />
     </div>

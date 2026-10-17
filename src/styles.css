@@ -278,3 +278,15 @@
     animation: none;
   }
 }
+/* DesignNote: a short line that travels once around the note's border. */
+@media (prefers-reduced-motion: no-preference) {
+  .design-note-trace {
+    animation: designNoteTrace 1.8s ease-out 1 forwards;
+  }
+}
+@keyframes designNoteTrace {
+  0% { opacity: 0; stroke-dashoffset: 100; }
+  8% { opacity: 1; }
+  92% { opacity: 1; }
+  100% { opacity: 0; stroke-dashoffset: 0; }
+}
