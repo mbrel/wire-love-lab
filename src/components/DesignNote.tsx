@@ -91,7 +91,7 @@ export function DesignNote({ accent, children }: { accent: string; children: Rea
             }}
           />
         </span>
-        <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
+        <span className="font-['JetBrains_Mono',ui-monospace,monospace] text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
           Design note
         </span>
       </div>

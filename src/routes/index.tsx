@@ -443,7 +443,7 @@ function Index() {
           starts right below a short title block and fits the screen. */}
       <div className="mx-auto max-w-6xl px-6 pt-2 pb-10">
         <header className="mb-5">
-          <p className="text-xs uppercase tracking-widest text-muted-foreground">
+          <p className="font-['JetBrains_Mono',ui-monospace,monospace] text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
             Design exploration
           </p>
           <h1 className="mt-1 font-display text-2xl font-medium leading-snug">Wire Lab</h1>
