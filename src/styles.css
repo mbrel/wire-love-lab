@@ -290,3 +290,20 @@
   92% { opacity: 1; }
   100% { opacity: 0; stroke-dashoffset: 0; }
 }
+
+/* Demo pill: a "live" dot while the idle walkthrough is playing. */
+.demo-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  flex: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .demo-dot {
+    animation: demoPulse 1.6s ease-in-out infinite;
+  }
+}
+@keyframes demoPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}

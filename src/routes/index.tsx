@@ -466,14 +466,42 @@ function Index() {
           >
             {!canvasTouched && mode === "canvas" && (
               <div
-                className="pointer-events-none absolute left-4 top-4 z-10 rounded-full border bg-background/80 px-3 py-1.5 text-[11px] text-muted-foreground backdrop-blur"
+                className={`pointer-events-none absolute left-4 top-4 z-10 flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] backdrop-blur transition-colors duration-500 ${touring ? "" : "bg-background/80 text-muted-foreground"}`}
+                style={
+                  touring
+                    ? {
+                        background: "color-mix(in oklab, var(--accent) 10%, var(--background))",
+                        borderColor: "color-mix(in oklab, var(--accent) 35%, transparent)",
+                      }
+                    : undefined
+                }
                 aria-live="polite"
               >
-                {touring
-                  ? `${tourPresetAt(tourIndex).name} · ${isTouch ? "touch" : "move"} to take over`
-                  : isTouch
-                    ? "Touch the canvas to play"
-                    : "Move over the canvas to play"}
+                {/* Demo state (2026-10-17): says a walkthrough is playing, in the
+                    app's own "active" blue, with a live dot; back to the neutral
+                    hint once the visitor takes over. */}
+                {touring ? (
+                  <>
+                    <span
+                      aria-hidden="true"
+                      className="demo-dot"
+                      style={{ background: "var(--accent)" }}
+                    />
+                    <span className="font-medium" style={{ color: "var(--accent)" }}>
+                      Demo
+                    </span>
+                    {tourPresetAt(tourIndex).name && (
+                      <span className="text-foreground">· {tourPresetAt(tourIndex).name}</span>
+                    )}
+                    <span className="text-muted-foreground">
+                      · {isTouch ? "touch" : "move"} to take over
+                    </span>
+                  </>
+                ) : isTouch ? (
+                  "Touch the canvas to play"
+                ) : (
+                  "Move over the canvas to play"
+                )}
               </div>
             )}
             {mode === "play" ? (
