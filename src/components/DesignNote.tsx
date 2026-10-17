@@ -67,30 +67,15 @@ export function DesignNote({ accent, children }: { accent: string; children: Rea
           style={{ opacity: 0 }}
         />
       </svg>
-      <div className="mb-4 flex items-center gap-3">
-        <span
+      <div className="mb-3 flex items-center gap-2">
+        {/* Just the bulb, no ring or fill: it lights once with the trace. */}
+        <Lightbulb
           aria-hidden="true"
-          className="grid shrink-0 place-items-center"
-          style={{
-            width: 34,
-            height: 34,
-            borderRadius: 17,
-            background: "var(--background)",
-            border: `1px solid ${lit ? mix(45) : ink(14)}`,
-            boxShadow: lit ? `0 0 0 4px ${mix(8)}` : "0 0 0 4px transparent",
-            transition: "border-color 600ms ease 900ms, box-shadow 600ms ease 900ms",
-          }}
-        >
-          <Lightbulb
-            size={17}
-            strokeWidth={1.4}
-            style={{
-              color: lit ? accent : ink(60),
-              fill: lit ? mix(14) : "transparent",
-              transition: "color 600ms ease 900ms, fill 600ms ease 900ms",
-            }}
-          />
-        </span>
+          size={16}
+          strokeWidth={1.5}
+          className="shrink-0"
+          style={{ color: lit ? accent : ink(55), transition: "color 600ms ease 900ms" }}
+        />
         <span className="font-['JetBrains_Mono',ui-monospace,monospace] text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
           Design note
         </span>
