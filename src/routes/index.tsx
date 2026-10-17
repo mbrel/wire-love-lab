@@ -273,7 +273,12 @@ function Index() {
   const canvasInteracted = useRef(false);
   // Drives the on-canvas invitation, which stays until the first canvas gesture.
   const [canvasTouched, setCanvasTouched] = useState(false);
-  const isTouch = typeof window !== "undefined" && window.matchMedia("(hover: none)").matches;
+  // Read after mount: computing it during render made the server and a
+  // phone disagree, a hydration error on touch devices.
+  const [isTouch, setIsTouch] = useState(false);
+  useEffect(() => {
+    setIsTouch(window.matchMedia("(hover: none)").matches);
+  }, []);
 
   const cornersValue = curvature;
   const cornersActive = cornersValue > 0.002;
@@ -418,14 +423,16 @@ function Index() {
   return (
     <div className="min-h-screen text-foreground" style={{ background: "var(--page-gradient)" }}>
       <PortfolioHeader />
-      <div className="mx-auto max-w-6xl px-6 py-10">
-        <header className="mb-6">
-          <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Design exploration</p>
-          <h1 className="mt-2 font-display text-3xl font-medium tracking-tight">
+      {/* Compact header (2026-10-17), same as the 3D headache map: the canvas
+          starts right below a short title block and fits the screen. */}
+      <div className="mx-auto max-w-6xl px-6 pt-2 pb-10">
+        <header className="mb-5">
+          <p className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground">Design exploration</p>
+          <h1 className="mt-1 font-display text-2xl font-medium tracking-tight">
             Wire Lab
           </h1>
 
-          <p className="mt-2 max-w-xl text-sm text-muted-foreground">
+          <p className="mt-1.5 max-w-3xl text-sm text-muted-foreground">
             An interactive experiment exploring generative lines, motion and systems.
           </p>
 
@@ -435,7 +442,7 @@ function Index() {
           <div
             onPointerMove={onCanvasGesture}
             onPointerDown={onCanvasGesture}
-            className="relative aspect-square w-full overflow-hidden md:aspect-auto md:h-[calc(100vh-11rem)]"
+            className="relative aspect-square w-full overflow-hidden md:aspect-auto md:h-[clamp(440px,calc(100svh-200px),740px)]"
             style={{
               background:
                 "radial-gradient(ellipse 75% 70% at 50% 45%, var(--canvas-surface) 0%, var(--canvas-surface-edge) 100%)",
