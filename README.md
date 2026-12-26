@@ -1,26 +1,26 @@
-# WireLab Playground
+# Wire Lab
 
-Import this Github repo https://github.com/mbrel/wire-lab
+An interactive experiment with generative lines. Drag, draw and send signals through a living network of wires and nodes.
 
-This project was built with [Lovable](https://lovable.dev).
+![Wire Lab](https://martinaperez.com/building/wire-lab-stage-poster.jpg)
 
-**Live app**: https://wire-love-lab.lovable.app
+**Try it:** [wirelab.martinaperez.com](https://wirelab.martinaperez.com)
 
-## Build with Lovable
+## Why it exists
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/99a51151-739a-4cf9-8cfb-89c7979e0802).
+The wires started as the animated hero on [martinaperez.com](https://martinaperez.com). Wire Lab pulls them out into a playground to ask one question: what emerges from a system of simple connections?
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+## Stack
 
-## Development
+React, TanStack Start, TypeScript, Canvas, Tailwind CSS, PostHog.
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+## Run it locally
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+bun install
+bun run dev
 ```
+
+## About
+
+Designed and built by [Martina Pérez](https://martinaperez.com), Staff Product Designer at n8n. Part of [Building](https://martinaperez.com/building), a set of small projects that each test one question.
