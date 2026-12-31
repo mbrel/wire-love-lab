@@ -130,6 +130,19 @@ function RootComponent() {
     import("posthog-js").then(({ default: posthog }) => {
       posthog.init("phc_A28sgGtjqreaRmN3GXXv4LAC2nREqZpnzGQiWGKW2WD2", {
         api_host: "https://us.i.posthog.com",
+        opt_out_capturing_by_default: (() => {
+          // Not counted: local and Lovable preview hosts, and any browser where the owner
+          // visited once with ?notrack=1 (?track=1 undoes it).
+          if (typeof window === "undefined") return true;
+          try {
+            const q = new URLSearchParams(window.location.search);
+            if (q.get("notrack") === "1") window.localStorage.setItem("notrack", "1");
+            if (q.get("track") === "1") window.localStorage.removeItem("notrack");
+            return /^(localhost|127\.0\.0\.1)$|lovable(project)?\.(app|com)$/.test(window.location.hostname) || window.localStorage.getItem("notrack") === "1";
+          } catch {
+            return false;
+          }
+        })(),
         person_profiles: "always",
         capture_pageview: true,
         capture_pageleave: true,
